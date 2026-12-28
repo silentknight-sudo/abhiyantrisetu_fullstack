@@ -83,6 +83,8 @@ export interface SetuClient {
   tokens: TokenStore;
   /** Verifies the OTP, stores the session and returns it. */
   login(input: { phone: string; code: string; deviceId?: string }): Promise<AuthSession>;
+  /** Exchanges a Firebase phone-auth ID token for a Setu session and stores it. */
+  loginWithFirebase(input: { idToken: string; deviceId?: string }): Promise<AuthSession>;
   /** Revokes the refresh token server-side (best effort) and clears the session. */
   logout(): Promise<void>;
 }
@@ -137,6 +139,11 @@ export function createSetuClient(options: SetuClientOptions): SetuClient {
     tokens,
     async login(input) {
       const session = unwrap(await api.POST('/v1/auth/otp/verify', { body: input }));
+      await tokens.set({ accessToken: session.accessToken, refreshToken: session.refreshToken });
+      return session;
+    },
+    async loginWithFirebase(input) {
+      const session = unwrap(await api.POST('/v1/auth/firebase', { body: input }));
       await tokens.set({ accessToken: session.accessToken, refreshToken: session.refreshToken });
       return session;
     },

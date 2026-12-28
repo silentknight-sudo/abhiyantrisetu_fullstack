@@ -3,7 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { ZodResponse } from 'nestjs-zod';
 import { Public, UserAgent } from '../../common/auth';
-import { OtpSendDto, OtpVerifyDto, RefreshDto } from '../../common/dto';
+import { FirebaseLoginDto, OtpSendDto, OtpVerifyDto, RefreshDto } from '../../common/dto';
 import { AuthSessionDto, OtpSentDto, TokenPairDto } from '../../common/responses';
 import { AuthService } from './auth.service';
 import { OtpService } from './otp.service';
@@ -33,6 +33,14 @@ export class AuthController {
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   verify(@Body() body: OtpVerifyDto, @UserAgent() userAgent?: string) {
     return this.auth.verifyAndLogin(body, { userAgent });
+  }
+
+  @ZodResponse({ status: 200, type: AuthSessionDto })
+  @Post('firebase')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  firebase(@Body() body: FirebaseLoginDto, @UserAgent() userAgent?: string) {
+    return this.auth.loginWithFirebase(body, { userAgent });
   }
 
   @ZodResponse({ status: 200, type: TokenPairDto })

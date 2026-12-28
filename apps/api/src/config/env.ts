@@ -24,6 +24,14 @@ const envSchema = z
     SMS_PROVIDER: z.enum(['console', 'msg91', 'disabled']).default('console'),
     MSG91_AUTH_KEY: z.string().optional(),
     MSG91_OTP_TEMPLATE_ID: z.string().optional(),
+    /**
+     * Firebase project id. When set, the apps can sign in with Firebase Phone Auth (Google sends
+     * the SMS) and POST the Firebase ID token to /v1/auth/firebase.
+     */
+    FIREBASE_PROJECT_ID: z
+      .string()
+      .regex(/^[a-z0-9-]{4,40}$/)
+      .optional(),
     // WhatsApp Business (Meta Cloud API, directly or through a BSP that exposes it).
     WHATSAPP_PROVIDER: z.enum(['console', 'meta', 'disabled']).default('console'),
     WHATSAPP_TOKEN: z.string().optional(),

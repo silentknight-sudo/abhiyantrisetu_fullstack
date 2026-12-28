@@ -20,15 +20,26 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     bundleIdentifier: isPartner ? 'com.abhiyantrisetu.partner' : 'com.abhiyantrisetu.app',
     supportsTablet: false,
     config: { usesNonExemptEncryption: false },
+    googleServicesFile: process.env.GOOGLE_SERVICE_INFO_PLIST,
   },
   android: {
     package: isPartner ? 'com.abhiyantrisetu.partner' : 'com.abhiyantrisetu.app',
     adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: '#F6EFE3' },
     predictiveBackGestureEnabled: false,
+    // Firebase config for Phone Auth; EAS reads it from a file secret.
+    googleServicesFile: process.env.GOOGLE_SERVICES_JSON,
   },
   web: { output: 'single', favicon: './assets/favicon.png' },
   plugins: [
     'expo-router',
+    // Firebase Phone Auth (native). Only when a Firebase config file is supplied.
+    ...(process.env.GOOGLE_SERVICES_JSON
+      ? ([
+          '@react-native-firebase/app',
+          '@react-native-firebase/auth',
+          ['expo-build-properties', { ios: { useFrameworks: 'static' } }],
+        ] as ExpoConfig['plugins'] & object)
+      : []),
     'expo-secure-store',
     [
       'expo-splash-screen',

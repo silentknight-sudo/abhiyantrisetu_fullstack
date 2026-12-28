@@ -100,6 +100,7 @@ export const hinglish: Record<MessageKey, string> = {
   'Enter a 10-digit Indian mobile number': '10-digit Indian mobile number daalein',
   'We sent a 6-digit code by SMS. You can ask for a new one in {seconds}s.':
     'Humne SMS se 6-digit code bheja hai. {seconds} second mein naya code maang sakte hain.',
+  'We sent a 6-digit code by SMS.': 'Humne SMS se 6-digit code bheja hai.',
   'Enter the 6-digit code': '6-digit code daalein',
   'Grow your work': 'Apna kaam badhayein',
   'Build, Renovate, Repair & Maintain': 'Banayein, Renovate, Repair aur Maintain',

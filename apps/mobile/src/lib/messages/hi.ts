@@ -98,6 +98,7 @@ export const hi = {
   'Enter a 10-digit Indian mobile number': '10 अंकों का भारतीय मोबाइल नंबर डालें',
   'We sent a 6-digit code by SMS. You can ask for a new one in {seconds}s.':
     'हमने SMS से 6 अंकों का कोड भेजा है। {seconds} सेकंड में नया कोड मांग सकते हैं।',
+  'We sent a 6-digit code by SMS.': 'हमने SMS से 6 अंकों का कोड भेजा है।',
   'Enter the 6-digit code': '6 अंकों का कोड डालें',
   'Grow your work': 'अपना काम बढ़ाएं',
   'Build, Renovate, Repair & Maintain': 'बनाएं, नया करें, मरम्मत और रखरखाव',

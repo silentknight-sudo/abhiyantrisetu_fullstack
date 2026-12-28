@@ -8,6 +8,8 @@ type Status = 'loading' | 'signedOut' | 'signedIn';
 interface Session {
   status: Status;
   signIn(phone: string, code: string): Promise<{ isNew: boolean }>;
+  /** Firebase Phone Auth: exchanges the Firebase ID token for a Setu session. */
+  signInWithFirebase(idToken: string): Promise<{ isNew: boolean }>;
   signOut(): Promise<void>;
 }
 
@@ -43,6 +45,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         phone,
         code,
         // Partner accounts are bound to one device.
+        deviceId: IS_PARTNER ? await deviceId() : undefined,
+      });
+      return { isNew: session.user.isNew };
+    },
+    async signInWithFirebase(idToken) {
+      const session = await client.loginWithFirebase({
+        idToken,
         deviceId: IS_PARTNER ? await deviceId() : undefined,
       });
       return { isNew: session.user.isNew };

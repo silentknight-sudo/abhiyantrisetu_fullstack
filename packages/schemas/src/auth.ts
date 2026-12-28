@@ -15,6 +15,13 @@ export const otpVerifySchema = z.object({
 });
 export type OtpVerifyInput = z.infer<typeof otpVerifySchema>;
 
+export const firebaseLoginSchema = z.object({
+  /** Firebase ID token from a phone-number sign-in. */
+  idToken: z.string().min(100).max(4096),
+  deviceId: z.string().trim().min(8).max(128).optional(),
+});
+export type FirebaseLoginInput = z.infer<typeof firebaseLoginSchema>;
+
 export const refreshSchema = z.object({
   refreshToken: z.string().min(32).max(256),
 });

@@ -7,6 +7,7 @@ import { Welcome, WELCOMED_KEY } from '@/components/Welcome';
 import { secureStorage } from '@/lib/storage';
 import { Button, Chip, Chips, Field, fill, Notice, Screen, Small, TrustRow } from '@/components/ui';
 import { client } from '@/lib/api';
+import { FIREBASE_PHONE_AUTH, sendFirebaseCode, type ConfirmCode } from '@/lib/phoneAuth';
 import { IS_PARTNER } from '@/lib/config';
 import { errorMessage } from '@/lib/errors';
 import { LANGUAGE_NAMES, useI18n } from '@/lib/i18n';
@@ -15,7 +16,7 @@ import { useSession } from '@/lib/session';
 import { font, spacing, typeScale, usePalette } from '@/lib/theme';
 
 export default function Login() {
-  const { signIn } = useSession();
+  const { signIn, signInWithFirebase } = useSession();
   const { t, locale, setLocale } = useI18n();
   const c = usePalette();
   const insets = useSafeAreaInsets();
@@ -25,6 +26,7 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [confirmCode, setConfirmCode] = useState<ConfirmCode | null>(null);
   // First run on a customer device: the welcome slides come before login.
   const [welcomed, setWelcomed] = useState<boolean | null>(IS_PARTNER ? true : null);
   useEffect(() => {
@@ -37,9 +39,17 @@ export default function Login() {
 
   async function sendCode() {
     setError(null);
-    if (!normalizeIndianMobile(phone)) return setError(t('Enter a 10-digit Indian mobile number'));
+    const e164 = normalizeIndianMobile(phone);
+    if (!e164) return setError(t('Enter a 10-digit Indian mobile number'));
     setBusy(true);
     try {
+      if (FIREBASE_PHONE_AUTH) {
+        const confirm = await sendFirebaseCode(e164);
+        setConfirmCode(() => confirm);
+        setStep('code');
+        setInfo(t('We sent a 6-digit code by SMS.'));
+        return;
+      }
       const res = await client.api.POST('/v1/auth/otp/send', { body: { phone } });
       if (!res.response.ok) throw res.error;
       setStep('code');
@@ -60,7 +70,8 @@ export default function Login() {
     if (!/^\d{6}$/.test(code)) return setError(t('Enter the 6-digit code'));
     setBusy(true);
     try {
-      await signIn(phone, code);
+      if (FIREBASE_PHONE_AUTH && confirmCode) await signInWithFirebase(await confirmCode(code));
+      else await signIn(phone, code);
       // The root layout swaps to the signed-in routes.
     } catch (err) {
       setError(errorMessage(err));

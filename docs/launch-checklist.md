@@ -33,7 +33,33 @@ real one by setting the environment variables listed.
 | Website on Vercel | Dev | already configured |
 | Daily database backups and uptime/error alerts | Dev | RDS snapshots; alerting service of your choice |
 
-## 3. SMS login codes: MSG91 (You, then Dev)
+## 3. SMS login codes (You, then Dev)
+
+Choose one. **Option A, Firebase Phone Auth, is the quickest:** Google sends the SMS, so no
+DLT registration is needed.
+
+### Option A: Firebase Phone Auth
+
+1. Firebase project (the same one as push notifications in step 6 is fine). Upgrade it to the
+   **Blaze** (pay-as-you-go) plan: phone sign-in needs it. India SMS is charged per message
+   after the free allowance; set a budget alert in Google Cloud.
+2. Authentication → Sign-in method → enable **Phone**. Under Settings → SMS region policy,
+   allow only India.
+3. Add both Android apps (`com.abhiyantrisetu.app`, `com.abhiyantrisetu.partner`) with the
+   SHA-1 and SHA-256 fingerprints of the EAS signing key (`eas credentials`) and the Play
+   app-signing key. Download each `google-services.json` and save it in EAS as a file secret
+   `GOOGLE_SERVICES_JSON`. Turn on Play Integrity for the project.
+4. For the web build, add a Web app and authorise the site's domain under Authentication →
+   Settings → Authorised domains.
+5. API: set `FIREBASE_PROJECT_ID`. Keep `SMS_PROVIDER=disabled` (the API sends no SMS itself).
+6. App builds: set `EXPO_PUBLIC_PHONE_AUTH=firebase`; for web also `EXPO_PUBLIC_FIREBASE_API_KEY`,
+   `EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN`, `EXPO_PUBLIC_FIREBASE_PROJECT_ID`,
+   `EXPO_PUBLIC_FIREBASE_APP_ID` (public web config, not secrets).
+7. Test on a real Android phone. Add test phone numbers in Firebase for store reviewers.
+
+Without `EXPO_PUBLIC_PHONE_AUTH=firebase` the apps use the API's own OTP (Option B).
+
+### Option B: MSG91
 
 1. MSG91 account in the business name.
 2. **DLT registration** (TRAI) as a principal entity, then a sender ID (header) and an OTP

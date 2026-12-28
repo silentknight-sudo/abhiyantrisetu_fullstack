@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ENV, type Env } from '../../config/env';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { FirebaseTokenService } from './firebase-token.service';
 import { MeController } from './me.controller';
 import { OtpService } from './otp.service';
 import { ConsoleSmsProvider } from './sms/console.provider';
@@ -16,6 +17,7 @@ import { TokensService } from './tokens.service';
     OtpService,
     TokensService,
     AuthService,
+    FirebaseTokenService,
     {
       provide: SMS_PROVIDER,
       inject: [ENV],

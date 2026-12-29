@@ -40,6 +40,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       ? ([
           '@react-native-firebase/app',
           '@react-native-firebase/auth',
+          './plugins/with-firebase-bom',
           ['expo-build-properties', { ios: { useFrameworks: 'static' } }],
         ] as ExpoConfig['plugins'] & object)
       : []),

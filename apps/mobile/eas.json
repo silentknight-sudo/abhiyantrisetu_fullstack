@@ -11,7 +11,11 @@
       },
       "env": {
         "APP_VARIANT": "customer",
-        "EXPO_PUBLIC_API_URL": "https://api.abhiyantrisetu.com"
+        "EXPO_PUBLIC_API_URL": "https://api.abhiyantrisetu.com",
+        "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyA-D6jI4Ti2eORCBoxcDNNjmHUvV8WyrG8",
+        "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "abhiyantrisetu-prod.firebaseapp.com",
+        "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "abhiyantrisetu-prod",
+        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:606393557558:web:fafbd89402ac81c82bee97"
       }
     },
     "preview-partner": {
@@ -21,21 +25,33 @@
       },
       "env": {
         "APP_VARIANT": "partner",
-        "EXPO_PUBLIC_API_URL": "https://api.abhiyantrisetu.com"
+        "EXPO_PUBLIC_API_URL": "https://api.abhiyantrisetu.com",
+        "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyA-D6jI4Ti2eORCBoxcDNNjmHUvV8WyrG8",
+        "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "abhiyantrisetu-prod.firebaseapp.com",
+        "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "abhiyantrisetu-prod",
+        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:606393557558:web:fafbd89402ac81c82bee97"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
         "APP_VARIANT": "customer",
-        "EXPO_PUBLIC_API_URL": "https://api.abhiyantrisetu.com"
+        "EXPO_PUBLIC_API_URL": "https://api.abhiyantrisetu.com",
+        "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyA-D6jI4Ti2eORCBoxcDNNjmHUvV8WyrG8",
+        "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "abhiyantrisetu-prod.firebaseapp.com",
+        "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "abhiyantrisetu-prod",
+        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:606393557558:web:fafbd89402ac81c82bee97"
       }
     },
     "production-partner": {
       "autoIncrement": true,
       "env": {
         "APP_VARIANT": "partner",
-        "EXPO_PUBLIC_API_URL": "https://api.abhiyantrisetu.com"
+        "EXPO_PUBLIC_API_URL": "https://api.abhiyantrisetu.com",
+        "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyA-D6jI4Ti2eORCBoxcDNNjmHUvV8WyrG8",
+        "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "abhiyantrisetu-prod.firebaseapp.com",
+        "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "abhiyantrisetu-prod",
+        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:606393557558:web:fafbd89402ac81c82bee97"
       }
     }
   },

@@ -56,6 +56,8 @@ services:
         generateValue: true
       - key: SMS_PROVIDER
         value: console
+      - key: FIREBASE_PROJECT_ID
+        value: abhiyantrisetu-prod
       - key: WHATSAPP_PROVIDER
         value: console
       - key: PUSH_PROVIDER

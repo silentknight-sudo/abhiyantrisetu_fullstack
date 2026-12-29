@@ -43,6 +43,20 @@
   --color-sand-500: #b79c72;
   --color-sand-600: #7a6e62;
 
+  /* Partner registration campaign (/join-as-partner) */
+  --color-setu-navy: #0b1f4d;
+  --color-setu-orange: #f97316;
+  --color-setu-orange-deep: #b8480a;
+  --color-setu-gold: #facc15;
+  --color-setu-bg: #f8fafc;
+  --color-setu-text: #1e293b;
+  --color-setu-muted: #64748b;
+  --color-setu-line: #e2e8f0;
+  --color-setu-line-strong: #94a3b8;
+  --color-setu-success: #16a34a;
+  --color-setu-error: #dc2626;
+  --font-poppins: var(--font-poppins-face), var(--font-noto-deva), system-ui, sans-serif;
+
   --font-sans: var(--font-inter), var(--font-noto-deva), system-ui, sans-serif;
   --font-display: var(--font-jakarta), var(--font-noto-deva), system-ui, sans-serif;
 }

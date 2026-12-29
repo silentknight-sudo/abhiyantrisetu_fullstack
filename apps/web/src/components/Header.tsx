@@ -30,6 +30,9 @@ export function Header() {
     setHidden(y > 400 && y > prev && !open);
   });
 
+  // The partner campaign pages have their own header.
+  if (pathname.startsWith('/join-as-partner')) return null;
+
   const solid = scrolled || pathname !== '/';
 
   return (

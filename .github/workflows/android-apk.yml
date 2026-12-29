@@ -57,6 +57,7 @@ jobs:
       APP_VARIANT: ${{ matrix.variant }}
       EXPO_PUBLIC_API_URL: ${{ inputs.api_url || 'https://setu-api.onrender.com' }}
       NODE_ENV: production
+      EXPO_PUBLIC_PHONE_AUTH: firebase
       HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@v4

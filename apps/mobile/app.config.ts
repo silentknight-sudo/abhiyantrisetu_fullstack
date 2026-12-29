@@ -7,6 +7,9 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 const variant = process.env.APP_VARIANT === 'partner' ? 'partner' : 'customer';
 const isPartner = variant === 'partner';
 
+/** Firebase Android config (both apps). GOOGLE_SERVICES_JSON overrides it, e.g. an EAS file secret. */
+const googleServicesFile = process.env.GOOGLE_SERVICES_JSON ?? './google-services.json';
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: isPartner ? 'Setu Partner' : 'Abhiyantri Setu',
@@ -27,13 +30,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: '#F6EFE3' },
     predictiveBackGestureEnabled: false,
     // Firebase config for Phone Auth; EAS reads it from a file secret.
-    googleServicesFile: process.env.GOOGLE_SERVICES_JSON,
+    googleServicesFile,
   },
   web: { output: 'single', favicon: './assets/favicon.png' },
   plugins: [
     'expo-router',
     // Firebase Phone Auth (native). Only when a Firebase config file is supplied.
-    ...(process.env.GOOGLE_SERVICES_JSON
+    ...(googleServicesFile
       ? ([
           '@react-native-firebase/app',
           '@react-native-firebase/auth',

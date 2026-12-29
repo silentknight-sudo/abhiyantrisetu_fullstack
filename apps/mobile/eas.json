@@ -15,7 +15,8 @@
         "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyA-D6jI4Ti2eORCBoxcDNNjmHUvV8WyrG8",
         "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "abhiyantrisetu-prod.firebaseapp.com",
         "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "abhiyantrisetu-prod",
-        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:606393557558:web:fafbd89402ac81c82bee97"
+        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:606393557558:web:fafbd89402ac81c82bee97",
+        "EXPO_PUBLIC_PHONE_AUTH": "firebase"
       }
     },
     "preview-partner": {
@@ -29,7 +30,8 @@
         "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyA-D6jI4Ti2eORCBoxcDNNjmHUvV8WyrG8",
         "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "abhiyantrisetu-prod.firebaseapp.com",
         "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "abhiyantrisetu-prod",
-        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:606393557558:web:fafbd89402ac81c82bee97"
+        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:606393557558:web:fafbd89402ac81c82bee97",
+        "EXPO_PUBLIC_PHONE_AUTH": "firebase"
       }
     },
     "production": {
@@ -40,7 +42,8 @@
         "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyA-D6jI4Ti2eORCBoxcDNNjmHUvV8WyrG8",
         "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "abhiyantrisetu-prod.firebaseapp.com",
         "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "abhiyantrisetu-prod",
-        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:606393557558:web:fafbd89402ac81c82bee97"
+        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:606393557558:web:fafbd89402ac81c82bee97",
+        "EXPO_PUBLIC_PHONE_AUTH": "firebase"
       }
     },
     "production-partner": {
@@ -51,7 +54,8 @@
         "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyA-D6jI4Ti2eORCBoxcDNNjmHUvV8WyrG8",
         "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "abhiyantrisetu-prod.firebaseapp.com",
         "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "abhiyantrisetu-prod",
-        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:606393557558:web:fafbd89402ac81c82bee97"
+        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:606393557558:web:fafbd89402ac81c82bee97",
+        "EXPO_PUBLIC_PHONE_AUTH": "firebase"
       }
     }
   },

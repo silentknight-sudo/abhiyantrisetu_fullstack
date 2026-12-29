@@ -113,7 +113,7 @@ export function FormField({ field: f, value, error, onChange }: Props) {
   const common = {
     id,
     value: String(value),
-    maxLength: f.kind === 'tel' ? 16 : f.kind === 'pin' ? 6 : f.max,
+    maxLength: f.kind === 'tel' ? 16 : f.max,
     autoComplete: f.autoComplete ?? 'off',
     ...aria,
   };
@@ -124,22 +124,7 @@ export function FormField({ field: f, value, error, onChange }: Props) {
       </label>
       {hint}
       <div className="mt-2">
-        {f.kind === 'select' ? (
-          <select
-            id={id}
-            value={String(value)}
-            onChange={(e) => onChange(e.target.value)}
-            className={`${box} h-14 ${border}`}
-            {...aria}
-          >
-            <option value="">{t(FORM.selectPlaceholder)}</option>
-            {f.options!.map((o) => (
-              <option key={o.value} value={o.value}>
-                {t(o.label)}
-              </option>
-            ))}
-          </select>
-        ) : f.kind === 'textarea' ? (
+        {f.kind === 'textarea' ? (
           <textarea
             {...common}
             rows={3}
@@ -162,12 +147,12 @@ export function FormField({ field: f, value, error, onChange }: Props) {
         ) : (
           <input
             {...common}
-            type="text"
-            inputMode={f.kind === 'pin' ? 'numeric' : undefined}
+            type={f.kind === 'email' ? 'email' : 'text'}
+            inputMode={f.kind === 'number' ? 'numeric' : undefined}
             onChange={(e) =>
-              onChange(f.kind === 'pin' ? e.target.value.replace(/\D/g, '') : e.target.value)
+              onChange(f.kind === 'number' ? e.target.value.replace(/\D/g, '') : e.target.value)
             }
-            className={`${box} h-14 ${f.kind === 'pin' ? 'max-w-44 tracking-widest' : ''} ${border}`}
+            className={`${box} h-14 ${f.kind === 'number' ? 'max-w-52' : ''} ${border}`}
           />
         )}
       </div>

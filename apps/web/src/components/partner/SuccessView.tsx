@@ -67,9 +67,6 @@ export function SuccessView() {
           ))}
         </dl>
 
-        {done.photosSaved < done.photosSent && (
-          <p className="mt-4 border-l-4 border-setu-gold pl-4">{t(SUCCESS.photos)}</p>
-        )}
         <p className="mt-5 leading-relaxed">{t(SUCCESS.message)}</p>
         <h2 className="mt-7 text-xl text-setu-navy">{t(SUCCESS.next)}</h2>
         <ol className="mt-3 list-decimal space-y-2 pl-5 leading-relaxed marker:font-semibold marker:text-setu-orange-deep">

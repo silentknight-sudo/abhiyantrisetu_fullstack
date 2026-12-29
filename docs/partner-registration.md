@@ -22,7 +22,7 @@ Use the Google account that should own partner data.
 5. Press **Save**. In the function list at the top choose **setup**, then press **Run**.
 6. Approve access. Because this is your own private script, Google may show "Google hasn't
    verified this app": choose **Advanced → Go to (project name)**. It asks for Sheets (to store
-   registrations) and Drive (to store photos).
+   registrations) and Drive (for CSV exports).
 7. In the **Execution log**, copy the value after `PARTNER_SHEETS_SECRET=`. Treat it as a password.
 
 The sheet is now renamed and has all five tabs. `setup` is safe to run again; it never deletes data.
@@ -65,11 +65,10 @@ pnpm turbo run dev --filter=@setu/web
 
 | Test                                              | Expected                                                                   |
 | ------------------------------------------------- | -------------------------------------------------------------------------- |
-| Register once for each of the 6 partner types     | Success page with an ID such as `AS-GN-20261229-0001`; a new row each time |
+| Register once for each of the 5 segments          | Success page with an ID such as `AS-GN-20261229-0001`; a new row each time |
 | Open the Dashboard tab                            | Counts have gone up                                                        |
 | Register again with the same mobile number        | "Already registered" message, no new row                                   |
-| Enter mobile `12345` or PIN `123`                 | Red message, cannot continue                                               |
-| Add two work photos                               | Links in Portfolio_Links open for you, not in a private window             |
+| Enter mobile `12345`                              | Red message, cannot continue                                               |
 | Open `/join-as-partner?ref=TEST1&utm_source=qr`   | Referral_ID `TEST1`, Acquisition_Source `qr`, a Referral_Tracking row      |
 | Temporarily change the secret in Vercel, redeploy | "Was not saved" message, never the success page                            |
 

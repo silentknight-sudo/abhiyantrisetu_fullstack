@@ -89,8 +89,8 @@ export interface Category {
   body: L;
   /** What the form selects when this card is tapped. */
   type: PartnerTypeId;
-  primary?: string;
-  service?: string;
+  work?: string;
+  role?: string;
 }
 
 export const CATEGORIES = {
@@ -105,71 +105,72 @@ export const CATEGORIES = {
       id: 'mason',
       title: ['Mason & Civil Workers', 'राजमिस्त्री और सिविल कारीगर'],
       body: ['Brickwork, plaster, concrete', 'चिनाई, प्लास्टर, कंक्रीट'],
-      type: 'individual',
-      primary: 'Mason',
+      type: 'build',
+      work: 'Civil & Masonry',
     },
     {
       id: 'painter',
       title: ['Painters', 'पेंटर'],
       body: ['Walls, putty, texture, polish', 'दीवार, पुट्टी, टेक्सचर, पॉलिश'],
-      type: 'individual',
-      primary: 'Painter',
+      type: 'home',
+      work: 'Painting',
     },
     {
       id: 'plumber',
       title: ['Plumbers', 'प्लंबर'],
       body: ['Fittings, leaks, bathrooms', 'फिटिंग, लीकेज, बाथरूम'],
-      type: 'individual',
-      primary: 'Plumber',
+      type: 'home',
+      work: 'Plumbing',
     },
     {
       id: 'electrician',
       title: ['Electricians', 'इलेक्ट्रीशियन'],
       body: ['Wiring, repairs, fixtures', 'वायरिंग, रिपेयर, फिटिंग'],
-      type: 'individual',
-      primary: 'Electrician',
+      type: 'home',
+      work: 'Electrical',
     },
     {
       id: 'carpenter',
       title: ['Carpenters', 'बढ़ई'],
       body: ['Furniture, doors, modular work', 'फर्नीचर, दरवाज़े, मॉड्यूलर काम'],
-      type: 'individual',
-      primary: 'Carpenter',
+      type: 'home',
+      work: 'Carpentry',
     },
     {
       id: 'tile',
       title: ['Tile Fitters', 'टाइल मिस्त्री'],
       body: ['Tiles, marble, granite', 'टाइल्स, मार्बल, ग्रेनाइट'],
-      type: 'individual',
-      primary: 'Tile Fitter',
+      type: 'build',
+      work: 'Tiles & Flooring',
     },
     {
       id: 'labour',
       title: ['Labour Contractors', 'लेबर ठेकेदार'],
       body: ['Skilled and general labour teams', 'कुशल और सामान्य मज़दूरों की टीम'],
-      type: 'contractor',
-      primary: 'Labour Supply',
+      type: 'build',
+      role: 'Contractor',
     },
     {
       id: 'civil',
       title: ['Civil Contractors', 'सिविल ठेकेदार'],
       body: ['Houses, floors, renovation', 'मकान, फ्लोर, रिनोवेशन'],
-      type: 'contractor',
-      primary: 'Civil Construction',
+      type: 'build',
+      work: 'Civil & Masonry',
+      role: 'Contractor',
     },
     {
       id: 'cleaning',
       title: ['Deep Cleaning Professionals', 'डीप क्लीनिंग वाले'],
       body: ['Homes, kitchens, bathrooms', 'घर, रसोई, बाथरूम'],
-      type: 'agency',
-      service: 'Deep Cleaning',
+      type: 'home',
+      work: 'Cleaning',
     },
     {
       id: 'maintenance',
       title: ['Home Maintenance', 'घर की मरम्मत'],
       body: ['Small repairs and upkeep', 'छोटे रिपेयर और देखभाल'],
-      type: 'agency',
-      service: 'Home Maintenance',
+      type: 'home',
+      work: 'Home Maintenance',
     },
     {
       id: 'materials',
@@ -187,14 +188,14 @@ export const CATEGORIES = {
       id: 'architect',
       title: ['Architects & Engineers', 'आर्किटेक्ट और इंजीनियर'],
       body: ['Design, structure, supervision', 'डिज़ाइन, स्ट्रक्चर, सुपरविज़न'],
-      type: 'consultant',
+      type: 'professional',
     },
     {
       id: 'other',
       title: ['Other Professionals', 'अन्य प्रोफेशनल'],
       body: ['Any other building or home skill', 'निर्माण या घर से जुड़ा कोई और काम'],
-      type: 'individual',
-      primary: 'Other',
+      type: 'build',
+      work: 'Other',
     },
   ] as Category[],
   help: {
@@ -244,14 +245,14 @@ export const HOW = {
 export const FORM = {
   title: ["Register Now – It's Free", 'अभी रजिस्टर करें – मुफ्त है'] as L,
   body: [
-    'Six short steps. Fill in what you know; our team will help with the rest.',
-    'छह छोटे स्टेप। जो पता है भर दें, बाकी में हमारी टीम मदद करेगी।',
+    'Choose your segment and fill in one short form. Our team will help with the rest.',
+    'अपना काम चुनें और एक छोटा फॉर्म भरें। बाकी में हमारी टीम मदद करेगी।',
   ] as L,
   keep: ['Keep these ready', 'ये तैयार रखें'] as L,
   keepItems: [
-    ['Your mobile number', 'आपका मोबाइल नंबर'],
-    ['Your area PIN code', 'आपके इलाके का पिन कोड'],
-    ['Photos of your work, if you have them', 'अपने काम की फोटो, अगर हैं'],
+    ['Your WhatsApp number', 'आपका WhatsApp नंबर'],
+    ['Your usual rates or charges', 'आपके रेट या चार्ज'],
+    ['GST number, if you are registered', 'GST नंबर, अगर रजिस्टर्ड हैं'],
   ] as L[],
   safe: [
     'This form never asks for bank details, an OTP or Aadhaar number.',
@@ -259,24 +260,13 @@ export const FORM = {
   ] as L,
   help: ['Need help? WhatsApp us', 'मदद चाहिए? WhatsApp करें'] as L,
   optional: ['optional', 'ज़रूरी नहीं'] as L,
-  selectPlaceholder: ['Choose one', 'एक चुनें'] as L,
   next: ['Next', 'आगे'] as L,
   back: ['Previous', 'पीछे'] as L,
-  submit: ['Submit Partner Registration', 'रजिस्ट्रेशन भेजें'] as L,
+  submit: ['Register', 'रजिस्टर करें'] as L,
   submitting: ['Sending… please wait', 'भेजा जा रहा है… कृपया रुकें'] as L,
   change: ['Change', 'बदलें'] as L,
   allAreas: ['Select all areas', 'सभी इलाके चुनें'] as L,
   clearAreas: ['Clear all', 'सभी हटाएं'] as L,
-  city: ['City', 'शहर'] as L,
-  profilePhoto: ['Your photo', 'आपकी फोटो'] as L,
-  workPhotos: ['Photos of your work', 'आपके काम की फोटो'] as L,
-  photoHint: ['Up to 4 photos', 'ज़्यादा से ज़्यादा 4 फोटो'] as L,
-  addPhoto: ['Add photo', 'फोटो जोड़ें'] as L,
-  removePhoto: ['Remove photo', 'फोटो हटाएं'] as L,
-  photoError: [
-    'We could not open this photo. Please choose a JPG or PNG photo.',
-    'यह फोटो नहीं खुली। कृपया JPG या PNG फोटो चुनें।',
-  ] as L,
   fix: ['Please fix the fields marked in red.', 'कृपया लाल निशान वाली जानकारी ठीक करें।'] as L,
   whatsapp: ['Message us on WhatsApp', 'WhatsApp पर मैसेज करें'] as L,
   readTerms: ['Read the Terms', 'शर्तें पढ़ें'] as L,
@@ -320,8 +310,8 @@ export const FAQ = {
         'मैं एक से ज़्यादा काम करता हूँ। क्या चुनूँ?',
       ],
       [
-        'Choose the work you do most as your main work, then add the others in the same step.',
-        'जो काम सबसे ज़्यादा करते हैं उसे मुख्य काम चुनें, फिर उसी स्टेप में बाकी काम जोड़ें।',
+        'Pick the segment for the work you do most. Inside it you can tick every type of work that applies.',
+        'जो काम सबसे ज़्यादा करते हैं वह सेगमेंट चुनें। उसके अंदर आप जितने काम करते हैं, सब पर टिक कर सकते हैं।',
       ],
     ],
     [
@@ -360,10 +350,6 @@ export const SUCCESS = {
     ],
     ['Finish verification with our team.', 'हमारी टीम के साथ वेरिफिकेशन पूरा करें।'],
   ] as L[],
-  photos: [
-    'Some photos could not be saved. Your registration is safe; please send the photos on WhatsApp.',
-    'कुछ फोटो सेव नहीं हुईं। आपका रजिस्ट्रेशन सुरक्षित है, कृपया फोटो WhatsApp पर भेज दें।',
-  ] as L,
   home: ['Back to Home', 'होम पर जाएं'] as L,
   whatsapp: ['Contact Us on WhatsApp', 'WhatsApp पर संपर्क करें'] as L,
   missing: [

@@ -9,8 +9,7 @@ import { firstInvalidStep, parseFormData, toSheetFields } from '@/lib/partner/fo
 export const runtime = 'nodejs';
 export const maxDuration = 60;
 
-// Vercel rejects request bodies above 4.5 MB.
-const MAX_BYTES = 4_300_000;
+const MAX_BYTES = 100_000;
 
 const STATUS: Record<string, number> = {
   VALIDATION: 422,
@@ -50,11 +49,6 @@ export async function POST(req: Request) {
   const form = parseFormData(body.form);
   if (firstInvalidStep(form) !== -1) return fail('VALIDATION', 422);
 
-  const photos = (Array.isArray(body.photos) ? body.photos : [])
-    .slice(0, 5)
-    .filter((p) => typeof p?.data === 'string')
-    .map((p) => ({ kind: p.kind === 'profile' ? 'profile' : 'work', data: p.data }));
-
   try {
     // Apps Script answers with a redirect to the JSON reply; fetch follows it.
     const res = await fetch(url, {
@@ -64,7 +58,6 @@ export async function POST(req: Request) {
         secret,
         submissionKey: String(body.key ?? ''),
         fields: toSheetFields(form, String(body.source || 'Direct').slice(0, 150)),
-        photos,
       }),
       cache: 'no-store',
       signal: AbortSignal.timeout(55_000),

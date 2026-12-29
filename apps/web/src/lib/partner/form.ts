@@ -1,82 +1,70 @@
 import { normalizeIndianMobile } from '@setu/domain';
 import type { L } from './i18n';
 import * as opt from './options';
-import { OTHER, OTHER_AREA, PARTNER_TYPES, type Option, type PartnerTypeId } from './options';
+import { PARTNER_TYPES, type Option, type PartnerTypeId } from './options';
 
 /**
- * The registration form as data: which fields each partner type sees, what is required, and
- * how answers map to Google Sheet columns. Used by the form in the browser and again by the
- * API route on the server, so both apply the same rules.
+ * The registration form as data: which fields each segment sees, what is required, and how
+ * answers map to Google Sheet columns. Used by the form in the browser and again by the API
+ * route on the server, so both apply the same rules.
  */
 
 export const EMPTY = {
   partnerType: '' as PartnerTypeId | '',
   fullName: '',
   mobile: '',
-  sameWhatsapp: true,
-  whatsapp: '',
-  age18: false,
-  gender: '',
-  language: '',
+  role: '',
   businessName: '',
-  primaryCategory: '',
-  otherCategory: '',
-  secondary: [] as string[],
-  experience: '',
-  teamSize: '',
-  availability: '',
-  completed: '',
-  capacity: '',
-  gst: '',
-  services: [] as string[],
-  otherService: '',
-  staff: '',
-  businessReg: '',
-  products: [] as string[],
-  brands: '',
-  supplyType: '',
-  delivery: '',
-  deliveryRadius: '',
-  equipment: [] as string[],
-  availableEquipment: '',
-  quantity: '',
-  rental: [] as string[],
-  profession: '',
-  otherProfession: '',
-  qualification: '',
-  specialisation: '',
-  license: '',
-  areas: [] as string[],
-  otherArea: '',
   address: '',
-  pin: '',
-  radius: '',
-  travel: '',
-  work: '',
-  refName: '',
-  refMobile: '',
+  works: [] as string[],
+  experience: '',
+  workers: '',
+  staff: '',
+  workBasis: [] as string[],
+  rate: '',
+  projectsDone: '',
+  visitTimes: [] as string[],
+  visitCharge: '',
+  ownTools: '',
+  ownVehicle: '',
+  materials: [] as string[],
+  brands: '',
+  sellTypes: [] as string[],
+  delivery: '',
+  deliveryTime: '',
+  minOrder: '',
+  equipment: [] as string[],
+  machines: '',
+  rentBy: [] as string[],
+  operator: '',
+  transport: '',
+  deposit: '',
+  papers: '',
+  profession: '',
+  qualification: '',
+  coa: '',
+  projectTypes: [] as string[],
+  feeBasis: [] as string[],
+  email: '',
+  portfolio: '',
+  gst: '',
+  areas: [] as string[],
+  toldBy: '',
+  consent: false,
+  /** From ?ref= in the link; never shown as a field. */
   referral: '',
-  confirmCorrect: false,
-  agreeContact: false,
-  acceptTerms: false,
 };
 
 export type FormData = typeof EMPTY;
 export type FieldName = keyof FormData;
 export type Errors = Partial<Record<FieldName, L>>;
 
-/** Kept out of browser storage: ID-type numbers, the home address and another person's number. */
-export const NOT_STORED: FieldName[] = [
-  'license',
-  'businessReg',
-  'address',
-  'refName',
-  'refMobile',
-];
+/** Kept out of browser storage: registration numbers, addresses and email. */
+export const NOT_STORED: FieldName[] = ['gst', 'coa', 'address', 'email'];
 
 export interface Field {
   name: FieldName;
-  kind: 'text' | 'tel' | 'pin' | 'textarea' | 'select' | 'radio' | 'chips' | 'check';
+  kind: 'text' | 'number' | 'email' | 'tel' | 'textarea' | 'radio' | 'chips' | 'check';
   label: L;
   hint?: L;
   options?: Option[];
@@ -87,462 +75,198 @@ export interface Field {
   show?: (d: FormData) => boolean;
 }
 
-const experience: Field = {
-  name: 'experience',
-  kind: 'select',
-  label: ['Years of experience', 'कितने साल का अनुभव'],
-  options: opt.EXPERIENCE,
-  required: true,
-};
-const gst: Field = {
-  name: 'gst',
-  kind: 'radio',
-  label: ['GST registration', 'जीएसटी रजिस्ट्रेशन'],
-  options: opt.GST,
-};
-const businessName = (label: L): Field => ({
-  name: 'businessName',
-  kind: 'text',
-  label,
-  required: true,
-  max: 120,
-  autoComplete: 'organization',
-});
-const otherOf = (name: FieldName, label: L, show: (d: FormData) => boolean): Field => ({
+const MANY: L = ['Choose all that apply', 'जो-जो लागू हो, सब चुनें'];
+const example = (en: string, hi: string): L => [`For example: ${en}`, `जैसे: ${hi}`];
+
+const text = (name: FieldName, label: L, more: Partial<Field> = {}): Field => ({
   name,
   kind: 'text',
   label,
   required: true,
-  max: 60,
-  show,
+  max: 120,
+  ...more,
+});
+const number = (name: FieldName, label: L, more: Partial<Field> = {}): Field =>
+  text(name, label, { kind: 'number', max: 9, ...more });
+const one = (name: FieldName, label: L, options: Option[], more: Partial<Field> = {}): Field => ({
+  name,
+  kind: 'radio',
+  label,
+  options,
+  required: true,
+  ...more,
+});
+const many = (name: FieldName, label: L, options: Option[]): Field => ({
+  name,
+  kind: 'chips',
+  label,
+  hint: MANY,
+  options,
+  required: true,
 });
 
-const WORK_FIELDS: Record<PartnerTypeId, Field[]> = {
-  individual: [
-    {
-      name: 'primaryCategory',
-      kind: 'select',
-      label: ['Your main work', 'आपका मुख्य काम'],
-      options: opt.TRADES,
-      required: true,
-    },
-    otherOf(
-      'otherCategory',
-      ['Tell us your work', 'अपना काम बताएं'],
-      (d) => d.primaryCategory === OTHER,
-    ),
-    {
-      name: 'secondary',
-      kind: 'chips',
-      label: ['Other work you can do', 'आप और कौन सा काम कर सकते हैं'],
-      hint: ['Choose as many as you like', 'जितने चाहें उतने चुनें'],
-      options: opt.TRADES.filter((t) => t.value !== OTHER),
-    },
+const fullName = text('fullName', ['Full name', 'पूरा नाम'], { max: 80, autoComplete: 'name' });
+const mobile: Field = {
+  name: 'mobile',
+  kind: 'tel',
+  label: ['WhatsApp mobile number', 'WhatsApp मोबाइल नंबर'],
+  hint: example('98XXXXXXXX', '98XXXXXXXX'),
+  required: true,
+  autoComplete: 'tel-national',
+};
+const role = (options: Option[]) => one('role', ['You are', 'आप हैं'], options);
+const businessName = (label: L, more: Partial<Field> = {}) =>
+  text('businessName', label, { autoComplete: 'organization', ...more });
+const address = (label: L) =>
+  text('address', label, { kind: 'textarea', max: 500, autoComplete: 'street-address' });
+const experience = one('experience', ['Experience', 'अनुभव'], opt.EXPERIENCE);
+const gst = (show?: Field['show']) =>
+  text('gst', ['GST number, if registered', 'GST नंबर, अगर है'], {
+    required: false,
+    max: 20,
+    show,
+  });
+/** Asked last in every segment. */
+const ENDING: Field[] = [
+  many('areas', ['Areas served', 'कहाँ काम करते हैं'], opt.AREAS),
+  text('toldBy', ['Who told you about us?', 'किसने बताया?'], {
+    hint: ['Shop, contractor or friend', 'दुकान, ठेकेदार या दोस्त'],
+    required: false,
+  }),
+  {
+    name: 'consent',
+    kind: 'check',
+    label: [
+      'I am 18 or older. I agree that Abhiyantri Setu may save these details, contact me by call or WhatsApp, and verify my ID, work and business. Registration does not guarantee work.',
+      'मेरी उम्र 18 साल या उससे ज़्यादा है। मैं सहमत हूँ कि मेरी जानकारी सेव की जाए, मुझसे कॉल या WhatsApp पर संपर्क किया जाए और मेरी ID, काम व बिज़नेस की जाँच की जाए। रजिस्ट्रेशन से काम की गारंटी नहीं है।',
+    ],
+    required: true,
+  },
+];
+
+const hasTeam = (d: FormData) => d.role === 'Contractor' || d.role === 'Company';
+const isAgency = (d: FormData) => d.role === 'Agency';
+
+const FIELDS: Record<PartnerTypeId, Field[]> = {
+  build: [
+    fullName,
+    mobile,
+    role(opt.BUILD_ROLES),
+    businessName(['Business name', 'बिज़नेस का नाम'], { show: (d) => d.role === 'Company' }),
+    many('works', ['Type of work', 'काम'], opt.BUILD_WORK),
     experience,
-    {
-      name: 'teamSize',
-      kind: 'radio',
-      label: ['Team size', 'टीम में कितने लोग'],
-      options: opt.TEAM_SIZES,
-      required: true,
-    },
-    {
-      name: 'availability',
-      kind: 'radio',
-      label: ['When can you work?', 'आप कब काम कर सकते हैं?'],
-      options: opt.AVAILABILITY,
-      required: true,
-    },
+    number('workers', ['Workers in team', 'टीम में कितने लोग'], { show: hasTeam }),
+    many('workBasis', ['How do you take work?', 'काम कैसे लेते हैं'], opt.WORK_BASIS),
+    text('rate', ['Usual rate', 'रेट'], {
+      hint: example('₹900 per day or ₹18 per sq ft', '₹900 रोज़ या ₹18 प्रति वर्ग फुट'),
+    }),
+    number('projectsDone', ['Projects completed', 'कितने प्रोजेक्ट पूरे किए'], { required: false }),
+    gst(hasTeam),
+    ...ENDING,
   ],
-  contractor: [
-    businessName(['Business / contractor name', 'फर्म या ठेकेदार का नाम']),
-    {
-      name: 'primaryCategory',
-      kind: 'select',
-      label: ['Main type of work', 'मुख्य काम'],
-      options: opt.CONTRACT_CATEGORIES,
-      required: true,
-    },
-    otherOf(
-      'otherCategory',
-      ['Tell us your work', 'अपना काम बताएं'],
-      (d) => d.primaryCategory === OTHER,
-    ),
-    {
-      name: 'secondary',
-      kind: 'chips',
-      label: ['Other work you take', 'और कौन सा काम लेते हैं'],
-      hint: ['Choose as many as you like', 'जितने चाहें उतने चुनें'],
-      options: opt.CONTRACT_CATEGORIES.filter((t) => t.value !== OTHER),
-    },
-    {
-      name: 'teamSize',
-      kind: 'select',
-      label: ['Number of workers', 'कितने मज़दूर / कारीगर'],
-      options: opt.CONTRACTOR_TEAM_SIZES,
-      required: true,
-    },
+  home: [
+    fullName,
+    mobile,
+    role(opt.HOME_ROLES),
+    businessName(['Agency name', 'एजेंसी का नाम'], { show: isAgency }),
+    many('works', ['Services', 'सर्विस'], opt.HOME_SERVICES),
     experience,
-    {
-      name: 'completed',
-      kind: 'radio',
-      label: ['Completed projects', 'कितने प्रोजेक्ट पूरे किए'],
-      options: opt.COMPLETED,
-    },
-    {
-      name: 'capacity',
-      kind: 'select',
-      label: ['How many projects can you handle?', 'एक साथ कितने प्रोजेक्ट कर सकते हैं?'],
-      options: opt.CAPACITY,
-    },
-    { ...gst, required: true },
-  ],
-  agency: [
-    businessName(['Agency name', 'एजेंसी का नाम']),
-    {
-      name: 'services',
-      kind: 'chips',
-      label: ['Services you offer', 'आप कौन सी सेवाएं देते हैं'],
-      hint: ['Choose your main service first', 'सबसे पहले अपनी मुख्य सेवा चुनें'],
-      options: opt.AGENCY_SERVICES,
-      required: true,
-    },
-    otherOf('otherService', ['Tell us the service', 'सेवा का नाम बताएं'], (d) =>
-      d.services.includes(OTHER),
-    ),
-    {
-      name: 'staff',
-      kind: 'radio',
-      label: ['Staff strength', 'कितने कर्मचारी हैं'],
-      options: opt.STAFF,
-      required: true,
-    },
-    experience,
-    {
-      name: 'businessReg',
-      kind: 'text',
-      label: ['Business registration number', 'बिज़नेस रजिस्ट्रेशन नंबर'],
-      hint: [
-        'GST, Udyam or company number, if you have one',
-        'जीएसटी, उद्यम या कंपनी नंबर, अगर है',
-      ],
-      max: 60,
-    },
+    number('staff', ['Number of staff', 'स्टाफ़ कितने'], { show: isAgency }),
+    many('visitTimes', ['When can you visit?', 'कब आ सकते हैं'], opt.VISIT_TIMES),
+    number('visitCharge', ['Visit charge in ₹ (0 if free)', 'विज़िट चार्ज ₹ में (मुफ़्त हो तो 0)']),
+    one('ownTools', ['Own tools?', 'अपने औज़ार हैं?'], opt.YES_NO),
+    one('ownVehicle', ['Own vehicle?', 'अपनी गाड़ी है?'], opt.YES_NO),
+    gst(isAgency),
+    ...ENDING,
   ],
   supplier: [
-    businessName(['Business / shop name', 'दुकान या फर्म का नाम']),
-    {
-      name: 'products',
-      kind: 'chips',
-      label: ['What do you sell?', 'आप क्या बेचते हैं?'],
-      hint: ['Choose as many as you like', 'जितने चाहें उतने चुनें'],
-      options: opt.PRODUCTS,
-      required: true,
-    },
-    {
-      name: 'brands',
-      kind: 'text',
-      label: ['Brands you supply', 'कौन से ब्रांड बेचते हैं'],
-      max: 300,
-    },
-    {
-      name: 'supplyType',
-      kind: 'radio',
-      label: ['Wholesale or retail?', 'थोक या खुदरा?'],
-      options: opt.SUPPLY_TYPES,
-      required: true,
-    },
-    {
-      name: 'delivery',
-      kind: 'radio',
-      label: ['Do you deliver?', 'क्या आप डिलीवरी करते हैं?'],
-      options: opt.YES_NO,
-      required: true,
-    },
-    {
-      name: 'deliveryRadius',
-      kind: 'radio',
-      label: ['How far do you deliver?', 'कितनी दूर तक डिलीवरी करते हैं?'],
-      options: opt.RADII,
-      required: true,
-      show: (d) => d.delivery === 'Yes',
-    },
-    gst,
+    fullName,
+    mobile,
+    businessName(['Shop name', 'दुकान का नाम']),
+    address(['Shop address', 'दुकान का पता']),
+    many('materials', ['Materials sold', 'क्या बेचते हैं'], opt.MATERIALS),
+    text('brands', ['Main brands', 'मुख्य ब्रांड'], { required: false, max: 300 }),
+    many('sellTypes', ['You sell', 'बिक्री'], opt.SELL_TYPES),
+    one('delivery', ['Delivery', 'डिलीवरी'], opt.DELIVERY),
+    one('deliveryTime', ['Delivery time', 'कितने समय में'], opt.DELIVERY_TIMES, {
+      show: (d) => d.delivery !== '' && d.delivery !== opt.NO_DELIVERY,
+    }),
+    number('minOrder', ['Minimum order in ₹', 'कम से कम ऑर्डर ₹ में'], { required: false }),
+    gst(),
+    ...ENDING,
   ],
   equipment: [
-    businessName(['Business name', 'फर्म का नाम']),
-    {
-      name: 'equipment',
-      kind: 'chips',
-      label: ['Equipment you rent out', 'कौन सी मशीनें किराए पर देते हैं'],
-      hint: ['Choose as many as you like', 'जितने चाहें उतने चुनें'],
-      options: opt.EQUIPMENT,
-      required: true,
-    },
-    {
-      name: 'availableEquipment',
-      kind: 'textarea',
-      label: ['Equipment details', 'मशीनों की जानकारी'],
-      hint: [
-        'For example: JCB 3DX, 2 mixers with operator',
-        'जैसे: JCB 3DX, ऑपरेटर के साथ 2 मिक्सर',
-      ],
-      max: 500,
-    },
-    {
-      name: 'quantity',
-      kind: 'text',
-      label: ['Total quantity', 'कुल संख्या'],
-      max: 60,
-    },
-    {
-      name: 'rental',
-      kind: 'chips',
-      label: ['Rented by', 'किराया किस हिसाब से'],
-      options: opt.RENTAL_TERMS,
-      required: true,
-    },
-    {
-      name: 'delivery',
-      kind: 'radio',
-      label: ['Do you deliver to the site?', 'क्या आप साइट पर पहुँचाते हैं?'],
-      options: opt.YES_NO,
-      required: true,
-    },
+    fullName,
+    mobile,
+    businessName(['Business name', 'बिज़नेस का नाम'], { required: false }),
+    address(['Yard or office address', 'मशीन कहाँ रहती है']),
+    many('equipment', ['Equipment', 'मशीनें'], opt.EQUIPMENT),
+    text('machines', ['Machines or sets available', 'कुल कितनी मशीनें']),
+    many('rentBy', ['Rent by', 'किराया'], opt.RENT_BY),
+    text('rate', ['Main rental rates', 'किराये का रेट'], {
+      hint: example('JCB ₹1,200 per hour', 'JCB ₹1,200 प्रति घंटा'),
+      max: 200,
+    }),
+    one('operator', ['Operator', 'ऑपरेटर'], opt.OPERATOR),
+    one('transport', ['Transport to site', 'साइट तक पहुँचाना'], opt.TRANSPORT),
+    number('deposit', ['Security deposit in ₹ (0 if none)', 'सिक्योरिटी ₹ में (नहीं हो तो 0)']),
+    one('papers', ['Insurance and papers valid?', 'बीमा और कागज़ सही हैं?'], opt.PAPERS),
+    gst(),
+    ...ENDING,
   ],
-  consultant: [
-    {
-      name: 'profession',
-      kind: 'select',
-      label: ['Your profession', 'आपका पेशा'],
-      options: opt.PROFESSIONS,
-      required: true,
-    },
-    otherOf(
-      'otherProfession',
-      ['Tell us your profession', 'अपना पेशा बताएं'],
-      (d) => d.profession === OTHER,
-    ),
-    {
-      name: 'qualification',
-      kind: 'text',
-      label: ['Qualification', 'योग्यता'],
-      hint: ['For example: B.Arch, B.Tech Civil, Diploma', 'जैसे: B.Arch, B.Tech सिविल, डिप्लोमा'],
-      required: true,
-      max: 120,
-    },
+  professional: [
+    fullName,
+    mobile,
+    one('profession', ['Profession', 'पेशा'], opt.PROFESSIONS),
+    businessName(['Firm name', 'फर्म का नाम'], { required: false }),
+    text('qualification', ['Qualification', 'योग्यता'], {
+      hint: example('B.Arch, B.Tech Civil, Diploma', 'B.Arch, B.Tech सिविल, डिप्लोमा'),
+    }),
+    text('coa', ['Council of Architecture number', 'COA रजिस्ट्रेशन नंबर'], {
+      max: 40,
+      show: (d) => d.profession === opt.ARCHITECT,
+    }),
     experience,
-    {
-      name: 'specialisation',
-      kind: 'text',
-      label: ['Specialisation', 'विशेषज्ञता'],
-      max: 120,
-    },
-    {
-      name: 'license',
-      kind: 'text',
-      label: ['Registration / license details', 'रजिस्ट्रेशन / लाइसेंस की जानकारी'],
-      hint: ['If it applies to you, such as a COA number', 'अगर लागू हो, जैसे COA नंबर'],
-      max: 120,
-    },
+    many('works', ['Services', 'सर्विस'], opt.PRO_SERVICES),
+    many('projectTypes', ['Project types', 'प्रोजेक्ट'], opt.PROJECT_TYPES),
+    many('feeBasis', ['Fee basis', 'फ़ीस कैसे लेते हैं'], opt.FEE_BASIS),
+    text('rate', ['Usual fee', 'फ़ीस'], {
+      hint: example('₹15 per sq ft', '₹15 प्रति वर्ग फुट'),
+      required: false,
+    }),
+    text('email', ['Email', 'ईमेल'], { kind: 'email', required: false, autoComplete: 'email' }),
+    text('portfolio', ['Portfolio or Instagram link', 'काम का लिंक'], {
+      required: false,
+      max: 200,
+    }),
+    gst(),
+    ...ENDING,
   ],
 };
 
 export const STEPS: { title: L; short: L }[] = [
-  {
-    title: ['Who is registering?', 'कौन रजिस्टर कर रहा है?'],
-    short: ['Partner type', 'पार्टनर का प्रकार'],
-  },
-  { title: ['Tell us about you', 'अपने बारे में बताएं'], short: ['About you', 'आपके बारे में'] },
-  { title: ['Your work', 'आपका काम'], short: ['Your work', 'आपका काम'] },
-  { title: ['Where do you work?', 'आप कहाँ काम करते हैं?'], short: ['Location', 'इलाका'] },
-  { title: ['Show your experience', 'अपना अनुभव दिखाएं'], short: ['Experience', 'अनुभव'] },
-  { title: ['Last step', 'आखिरी स्टेप'], short: ['Submit', 'भेजें'] },
+  { title: ['Choose your segment', 'अपना काम चुनें'], short: ['Your segment', 'आपका काम'] },
+  { title: ['Your details', 'आपकी जानकारी'], short: ['Your details', 'आपकी जानकारी'] },
 ];
 
-/** Fields on a step, for the chosen partner type, in the order they are shown. */
+/** Fields on a step, for the chosen segment, in the order they are shown. */
 export function fieldsFor(step: number, d: FormData): Field[] {
-  return allFields(step, d).filter((f) => !f.show || f.show(d));
-}
-
-function allFields(step: number, d: FormData): Field[] {
-  switch (step) {
-    case 1:
-      return [
-        {
-          name: 'fullName',
-          kind: 'text',
-          label:
-            d.partnerType === 'agency'
-              ? ['Owner / contact person name', 'मालिक या संपर्क व्यक्ति का नाम']
-              : ['Full name', 'पूरा नाम'],
-          required: true,
-          max: 80,
-          autoComplete: 'name',
-        },
-        {
-          name: 'mobile',
-          kind: 'tel',
-          label: ['Mobile number', 'मोबाइल नंबर'],
-          hint: ['Our team will call you on this number', 'हमारी टीम इसी नंबर पर कॉल करेगी'],
-          required: true,
-          autoComplete: 'tel-national',
-        },
-        {
-          name: 'sameWhatsapp',
-          kind: 'check',
-          label: ['My WhatsApp is on the same number', 'मेरा WhatsApp इसी नंबर पर है'],
-        },
-        {
-          name: 'whatsapp',
-          kind: 'tel',
-          label: ['WhatsApp number', 'WhatsApp नंबर'],
-          show: (x) => !x.sameWhatsapp,
-        },
-        {
-          name: 'language',
-          kind: 'radio',
-          label: ['Preferred language', 'किस भाषा में बात करें?'],
-          options: opt.LANGUAGES,
-          required: true,
-        },
-        { name: 'gender', kind: 'radio', label: ['Gender', 'लिंग'], options: opt.GENDERS },
-        {
-          name: 'age18',
-          kind: 'check',
-          label: ['I am 18 years old or above', 'मेरी उम्र 18 साल या उससे ज़्यादा है'],
-          required: true,
-        },
-      ];
-    case 2:
-      return d.partnerType ? WORK_FIELDS[d.partnerType] : [];
-    case 3:
-      return [
-        {
-          name: 'areas',
-          kind: 'chips',
-          label: ['Areas where you want work', 'किन इलाकों में काम चाहिए'],
-          hint: ['Choose as many as you like', 'जितने चाहें उतने चुनें'],
-          options: opt.AREAS,
-          required: true,
-        },
-        {
-          name: 'otherArea',
-          kind: 'text',
-          label: ['Which other areas?', 'और कौन से इलाके?'],
-          max: 120,
-          show: (x) => x.areas.includes(OTHER_AREA),
-        },
-        {
-          name: 'pin',
-          kind: 'pin',
-          label: ['PIN code', 'पिन कोड'],
-          required: true,
-          autoComplete: 'postal-code',
-        },
-        {
-          name: 'radius',
-          kind: 'radio',
-          label: ['How far can you travel for work?', 'काम के लिए कितनी दूर जा सकते हैं?'],
-          options: opt.RADII,
-          required: true,
-          // A supplier who delivers has already given a delivery distance.
-          show: (x) => !(x.partnerType === 'supplier' && x.delivery === 'Yes'),
-        },
-        {
-          name: 'travel',
-          kind: 'radio',
-          label: ['Can you work outside these areas?', 'क्या इन इलाकों के बाहर भी काम करेंगे?'],
-          options: opt.YES_NO,
-          required: true,
-        },
-        {
-          name: 'address',
-          kind: 'textarea',
-          label: ['Complete address', 'पूरा पता'],
-          max: 500,
-          autoComplete: 'street-address',
-        },
-      ];
-    case 4:
-      return [
-        {
-          ...experience,
-          required: false,
-          show: (x) => x.partnerType === 'supplier' || x.partnerType === 'equipment',
-        },
-        {
-          name: 'work',
-          kind: 'textarea',
-          label: ['Work you have done before', 'पहले किया हुआ काम'],
-          hint: [
-            'For example: painted a 3-floor house in Beta 1',
-            'जैसे: बीटा 1 में 3 मंज़िला घर की पेंटिंग की',
-          ],
-          max: 1500,
-        },
-        {
-          name: 'refName',
-          kind: 'text',
-          label: ['Reference: past customer or contractor', 'पुराने ग्राहक या ठेकेदार का नाम'],
-          hint: ['Please tell them we may call', 'उन्हें बता दें कि हम कॉल कर सकते हैं'],
-          max: 80,
-        },
-        { name: 'refMobile', kind: 'tel', label: ['Their mobile number', 'उनका मोबाइल नंबर'] },
-      ];
-    case 5:
-      return [
-        {
-          name: 'referral',
-          kind: 'text',
-          label: ['Referral code', 'रेफरल कोड'],
-          hint: ['If someone from Setu sent you here', 'अगर सेतु के किसी साथी ने आपको भेजा है'],
-          max: 40,
-        },
-        {
-          name: 'confirmCorrect',
-          kind: 'check',
-          label: [
-            'I confirm that the information provided is correct.',
-            'मैं पुष्टि करता/करती हूँ कि दी गई जानकारी सही है।',
-          ],
-          required: true,
-        },
-        {
-          name: 'agreeContact',
-          kind: 'check',
-          label: [
-            'I agree to be contacted by Abhiyantri Setu for registration and verification.',
-            'मैं सहमत हूँ कि अभियंत्री सेतु रजिस्ट्रेशन और वेरिफिकेशन के लिए मुझसे संपर्क करे।',
-          ],
-          required: true,
-        },
-        {
-          name: 'acceptTerms',
-          kind: 'check',
-          label: [
-            'I have read and accepted the Partner Registration Terms and Privacy Policy.',
-            'मैंने पार्टनर रजिस्ट्रेशन की शर्तें और प्राइवेसी पॉलिसी पढ़ और मान ली हैं।',
-          ],
-          required: true,
-        },
-      ];
-    default:
-      return [];
-  }
+  if (step !== 1 || !d.partnerType) return [];
+  return FIELDS[d.partnerType].filter((f) => !f.show || f.show(d));
 }
 
 const MSG = {
   required: ['Please fill this in', 'कृपया इसे भरें'] as L,
   choose: ['Please choose an option', 'कृपया एक विकल्प चुनें'] as L,
   tick: ['Please tick this box to continue', 'आगे बढ़ने के लिए इस पर टिक करें'] as L,
-  type: ['Please choose who is registering', 'कृपया चुनें कि कौन रजिस्टर कर रहा है'] as L,
+  type: ['Please choose your segment', 'कृपया अपना काम चुनें'] as L,
   name: ['Please enter your full name', 'कृपया अपना पूरा नाम लिखें'] as L,
   mobile: [
     'Enter a 10-digit mobile number starting with 6, 7, 8 or 9',
     '6, 7, 8 या 9 से शुरू होने वाला 10 अंकों का मोबाइल नंबर लिखें',
   ] as L,
-  pin: ['Enter a 6-digit PIN code, such as 201310', '6 अंकों का पिन कोड लिखें, जैसे 201310'] as L,
+  number: ['Please enter a number', 'कृपया सिर्फ़ संख्या लिखें'] as L,
+  email: ['Please check this email address', 'कृपया ईमेल फिर से जाँचें'] as L,
   long: ['This is too long. Please shorten it', 'यह बहुत लंबा है। कृपया छोटा करें'] as L,
 };
 
@@ -560,10 +284,13 @@ export function validateStep(step: number, d: FormData): Errors {
         errors[f.name] = f.kind === 'check' ? MSG.tick : f.options ? MSG.choose : MSG.required;
       continue;
     }
-    if (f.kind === 'tel' && !normalizeIndianMobile(String(v))) errors[f.name] = MSG.mobile;
-    else if (f.kind === 'pin' && !/^[1-9]\d{5}$/.test(String(v))) errors[f.name] = MSG.pin;
-    else if (f.name === 'fullName' && String(v).trim().length < 2) errors[f.name] = MSG.name;
-    else if (f.max && String(v).length > f.max) errors[f.name] = MSG.long;
+    const s = String(v).trim();
+    if (f.kind === 'tel' && !normalizeIndianMobile(s)) errors[f.name] = MSG.mobile;
+    else if (f.kind === 'number' && !/^\d+$/.test(s)) errors[f.name] = MSG.number;
+    else if (f.kind === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s))
+      errors[f.name] = MSG.email;
+    else if (f.name === 'fullName' && s.length < 2) errors[f.name] = MSG.name;
+    else if (f.max && s.length > f.max) errors[f.name] = MSG.long;
     else if (f.options) {
       const allowed = f.options.map((x) => x.value);
       if ((Array.isArray(v) ? v : [String(v)]).some((x) => !allowed.includes(x)))
@@ -588,83 +315,67 @@ export function parseFormData(input: unknown): FormData {
       out[k] = Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, 30) : [];
     else out[k] = typeof v === typeof def ? v : def;
   }
+  if (!PARTNER_TYPES.some((t) => t.id === out.partnerType)) out.partnerType = '';
   return out as FormData;
 }
 
-const mobile10 = (v: string) => (normalizeIndianMobile(v) ?? '').replace('+91', '');
-/** Lists are stored comma-separated, so free text inside one cannot contain commas. */
-const noCommas = (v: string) => v.replace(/\s*,\s*/g, ' / ').trim();
-const withOther = (list: string[], text: string) =>
-  list.map((v) => (v === OTHER && text.trim() ? `Other: ${noCommas(text)}` : v));
-
 /** Answers -> Google Sheet columns. Hidden fields are dropped, even if they were filled earlier. */
 export function toSheetFields(d: FormData, source: string): Record<string, string | boolean> {
-  const seen = new Set<FieldName>(['partnerType']);
-  STEPS.forEach((_, i) => fieldsFor(i, d).forEach((f) => seen.add(f.name)));
-  const s = (name: FieldName) => (seen.has(name) ? String(d[name]).trim() : '');
-  const list = (name: FieldName) => (seen.has(name) ? (d[name] as string[]) : []);
-
-  const services = withOther(list('services'), d.otherService);
-  const primary: Record<PartnerTypeId, string> = {
-    individual: withOther([d.primaryCategory], d.otherCategory)[0]!,
-    contractor: withOther([d.primaryCategory], d.otherCategory)[0]!,
-    agency: services[0] ?? '',
-    supplier: 'Material Supply',
-    equipment: 'Equipment Rental',
-    consultant: withOther([d.profession], d.otherProfession)[0]!,
+  const seen = new Set<FieldName>(fieldsFor(1, d).map((f) => f.name));
+  const s = (name: FieldName) => {
+    if (!seen.has(name)) return '';
+    const v = d[name];
+    return Array.isArray(v) ? v.join(', ') : String(v).trim();
   };
-  const type = d.partnerType as PartnerTypeId;
-  const secondary =
-    type === 'agency'
-      ? services.slice(1)
-      : list('secondary').filter((v) => v !== d.primaryCategory);
-  const areas = list('areas').map((a) =>
-    a === OTHER_AREA && d.otherArea.trim() ? `Other: ${noCommas(d.otherArea)}` : a,
-  );
+  const phone = (normalizeIndianMobile(d.mobile) ?? '').replace('+91', '');
 
   return {
-    Partner_Type: PARTNER_TYPES.find((t) => t.id === type)?.sheetValue ?? '',
+    Partner_Type: PARTNER_TYPES.find((t) => t.id === d.partnerType)?.sheetValue ?? '',
     Full_Name: s('fullName'),
+    Mobile_Number: phone,
+    WhatsApp_Number: phone,
+    You_Are: s('role'),
     Business_Name: s('businessName'),
-    Mobile_Number: mobile10(d.mobile),
-    WhatsApp_Number: d.sameWhatsapp ? mobile10(d.mobile) : mobile10(d.whatsapp),
-    Age_Confirmed: d.age18,
-    Gender: s('gender'),
-    Preferred_Language: s('language'),
-    Primary_Category: primary[type] ?? '',
-    Secondary_Categories: secondary.join(', '),
-    Experience: s('experience'),
-    Team_Size: s('teamSize'),
-    Work_Availability: s('availability'),
-    GST_Status: s('gst'),
-    Staff_Strength: s('staff'),
-    Product_Categories: list('products').join(', '),
-    Equipment_Categories: list('equipment').join(', '),
-    Profession: type === 'consultant' ? primary.consultant : '',
-    Qualification: s('qualification'),
-    City: 'Greater Noida',
-    Service_Areas: areas.join(', '),
     Complete_Address: s('address'),
-    PIN_Code: s('pin'),
-    Service_Radius: s('radius') || s('deliveryRadius'),
-    Travel_Outside_Area: s('travel'),
-    Previous_Work_Description: s('work'),
-    Reference_Name: s('refName'),
-    Reference_Mobile: mobile10(s('refMobile')),
-    Consent: d.confirmCorrect && d.agreeContact && d.acceptTerms,
-    Acquisition_Source: source,
-    Referral_ID: s('referral'),
-    Completed_Projects: s('completed'),
-    Project_Capacity: s('capacity'),
-    Business_Registration: s('businessReg'),
+    Work_Or_Services: s('works'),
+    Experience: s('experience'),
+    Team_Size: s('workers'),
+    Staff_Strength: s('staff'),
+    Work_Basis: s('workBasis'),
+    Rate_Or_Fee: s('rate'),
+    Completed_Projects: s('projectsDone'),
+    Work_Availability: s('visitTimes'),
+    Visit_Charge: s('visitCharge'),
+    Own_Tools: s('ownTools'),
+    Own_Vehicle: s('ownVehicle'),
+    Product_Categories: s('materials'),
     Brands_Supplied: s('brands'),
-    Supply_Type: s('supplyType'),
+    Supply_Type: s('sellTypes'),
     Delivery_Available: s('delivery'),
-    Delivery_Radius: s('deliveryRadius'),
-    Available_Equipment: s('availableEquipment'),
-    Equipment_Quantity: s('quantity'),
-    Rental_Availability: list('rental').join(', '),
-    Specialisation: s('specialisation'),
-    License_Details: s('license'),
+    Delivery_Time: s('deliveryTime'),
+    Minimum_Order: s('minOrder'),
+    Equipment_Categories: s('equipment'),
+    Equipment_Quantity: s('machines'),
+    Rental_Availability: s('rentBy'),
+    Operator: s('operator'),
+    Transport_To_Site: s('transport'),
+    Security_Deposit: s('deposit'),
+    Insurance_And_Papers: s('papers'),
+    Profession: s('profession'),
+    Qualification: s('qualification'),
+    License_Details: s('coa'),
+    Project_Types: s('projectTypes'),
+    Fee_Basis: s('feeBasis'),
+    Email: s('email'),
+    Portfolio_Links: s('portfolio'),
+    GST_Number: s('gst'),
+    City: 'Greater Noida',
+    Service_Areas: s('areas'),
+    Told_By: s('toldBy'),
+    // One tick box covers both, as its text says.
+    Age_Confirmed: d.consent,
+    Consent: d.consent,
+    Acquisition_Source: source,
+    Referral_ID: d.referral.trim().slice(0, 40),
   };
 }

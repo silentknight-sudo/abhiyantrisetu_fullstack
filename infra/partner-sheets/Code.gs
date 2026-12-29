@@ -87,6 +87,25 @@ var HEADERS = {
     'License_Details',
     'City',
     'Submission_Key',
+    // Added with the five-segment form.
+    'You_Are',
+    'Work_Or_Services',
+    'Work_Basis',
+    'Rate_Or_Fee',
+    'Visit_Charge',
+    'Own_Tools',
+    'Own_Vehicle',
+    'Delivery_Time',
+    'Minimum_Order',
+    'Operator',
+    'Transport_To_Site',
+    'Security_Deposit',
+    'Insurance_And_Papers',
+    'Project_Types',
+    'Fee_Basis',
+    'Email',
+    'GST_Number',
+    'Told_By',
   ],
   Verification_Records: [
     'Timestamp',
@@ -118,6 +137,15 @@ var HEADERS = {
 };
 
 var PARTNER_TYPES = [
+  'Build & Renovate',
+  'Quick Home Services',
+  'Material Supplier',
+  'Equipment Rental',
+  'Professional',
+];
+
+/** Types used by the first version of the form, still accepted from a page opened earlier. */
+var OLD_PARTNER_TYPES = [
   'Individual Skilled Professional',
   'Contractor',
   'Service Agency',
@@ -140,6 +168,7 @@ var LONG_FIELDS = {
   Secondary_Categories: 600,
   Product_Categories: 600,
   Equipment_Categories: 600,
+  Work_Or_Services: 600,
 };
 
 /** Columns the website may fill. Every other column is set by this script or by your team. */
@@ -185,27 +214,82 @@ var CLIENT_FIELDS = [
   'Specialisation',
   'License_Details',
   'City',
+  'Portfolio_Links',
+  'You_Are',
+  'Work_Or_Services',
+  'Work_Basis',
+  'Rate_Or_Fee',
+  'Visit_Charge',
+  'Own_Tools',
+  'Own_Vehicle',
+  'Delivery_Time',
+  'Minimum_Order',
+  'Operator',
+  'Transport_To_Site',
+  'Security_Deposit',
+  'Insurance_And_Papers',
+  'Project_Types',
+  'Fee_Basis',
+  'Email',
+  'GST_Number',
+  'Told_By',
 ];
 
-/** Extra required fields for each partner type. */
+/** Required answers for each segment. The website applies the same rules. */
 var REQUIRED_BY_TYPE = {
-  'Individual Skilled Professional': [
-    'Primary_Category',
+  'Build & Renovate': ['You_Are', 'Work_Or_Services', 'Experience', 'Work_Basis', 'Rate_Or_Fee'],
+  'Quick Home Services': [
+    'You_Are',
+    'Work_Or_Services',
     'Experience',
-    'Team_Size',
     'Work_Availability',
+    'Visit_Charge',
+    'Own_Tools',
+    'Own_Vehicle',
   ],
-  Contractor: ['Business_Name', 'Primary_Category', 'Experience', 'Team_Size', 'GST_Status'],
-  'Service Agency': ['Business_Name', 'Primary_Category', 'Experience', 'Staff_Strength'],
-  'Material Supplier': ['Business_Name', 'Product_Categories', 'Supply_Type', 'Delivery_Available'],
-  'Equipment Rental Provider': [
+  'Material Supplier': [
     'Business_Name',
-    'Equipment_Categories',
-    'Rental_Availability',
+    'Complete_Address',
+    'Product_Categories',
+    'Supply_Type',
     'Delivery_Available',
   ],
-  'Professional / Consultant': ['Profession', 'Qualification', 'Experience'],
+  'Equipment Rental': [
+    'Complete_Address',
+    'Equipment_Categories',
+    'Equipment_Quantity',
+    'Rental_Availability',
+    'Rate_Or_Fee',
+    'Operator',
+    'Transport_To_Site',
+    'Security_Deposit',
+    'Insurance_And_Papers',
+  ],
+  Professional: [
+    'Profession',
+    'Qualification',
+    'Experience',
+    'Work_Or_Services',
+    'Project_Types',
+    'Fee_Basis',
+  ],
 };
+
+/** Required answers, including those that depend on another answer. */
+function requiredFields_(r) {
+  var list = (REQUIRED_BY_TYPE[r.Partner_Type] || []).slice();
+  if (r.Partner_Type === 'Build & Renovate') {
+    if (r.You_Are === 'Company') list.push('Business_Name');
+    if (r.You_Are !== 'Worker') list.push('Team_Size');
+  }
+  if (r.Partner_Type === 'Quick Home Services' && r.You_Are === 'Agency')
+    list.push('Business_Name', 'Staff_Strength');
+  if (r.Partner_Type === 'Material Supplier' && r.Delivery_Available !== 'No delivery')
+    list.push('Delivery_Time');
+  if (r.Partner_Type === 'Professional' && r.Profession === 'Architect')
+    list.push('License_Details');
+  return list;
+}
 
 // ---------------------------------------------------------------------------
 // Web app entry points
@@ -488,7 +572,10 @@ function validateRegistration(data) {
     record[h] = sanitize_(input[h], LONG_FIELDS[h]);
   });
 
-  if (PARTNER_TYPES.indexOf(record.Partner_Type) === -1) errors.Partner_Type = 'INVALID';
+  // Only the first version of the form asked for a PIN code.
+  var old = record.PIN_Code !== '';
+  var types = old ? OLD_PARTNER_TYPES : PARTNER_TYPES;
+  if (types.indexOf(record.Partner_Type) === -1) errors.Partner_Type = 'INVALID';
   if (record.Full_Name.length < 2) errors.Full_Name = 'REQUIRED';
 
   record.Mobile_Number = normalizeMobile_(input.Mobile_Number);
@@ -499,13 +586,14 @@ function validateRegistration(data) {
     if (given && !record[h]) errors[h] = 'INVALID';
   });
 
-  if (!/^[1-9]\d{5}$/.test(record.PIN_Code)) errors.PIN_Code = 'INVALID';
+  if (old && !/^[1-9]\d{5}$/.test(record.PIN_Code)) errors.PIN_Code = 'INVALID';
   if (!record.Service_Areas) errors.Service_Areas = 'REQUIRED';
   if (input.Age_Confirmed !== true) errors.Age_Confirmed = 'REQUIRED';
   if (input.Consent !== true) errors.Consent = 'REQUIRED';
-  (REQUIRED_BY_TYPE[record.Partner_Type] || []).forEach(function (h) {
-    if (!record[h]) errors[h] = 'REQUIRED';
-  });
+  if (!old)
+    requiredFields_(record).forEach(function (h) {
+      if (!record[h]) errors[h] = 'REQUIRED';
+    });
 
   record.Age_Confirmed = 'YES';
   record.Consent = 'YES';
@@ -562,7 +650,8 @@ function savePartnerRegistration(record, submissionKey) {
     });
     if (missing) initializeSheets();
     var sheet = ss.getSheetByName(SHEETS.REGISTRATIONS);
-    ensureHeaders_(sheet, HEADERS[SHEETS.REGISTRATIONS]);
+    if (ensureHeaders_(sheet, HEADERS[SHEETS.REGISTRATIONS]))
+      formatSheet_(sheet, SHEETS.REGISTRATIONS);
 
     var existing = checkDuplicateMobile(record.Mobile_Number);
     if (existing) {
@@ -763,12 +852,6 @@ function updateDashboard() {
     ['Total Registrations', rows.length],
     ['Campaign Target', CONFIG.CAMPAIGN_TARGET],
     ['Remaining to Target', Math.max(0, CONFIG.CAMPAIGN_TARGET - rows.length)],
-    ['Individual Professionals', count('Partner_Type', PARTNER_TYPES[0])],
-    ['Contractors', count('Partner_Type', PARTNER_TYPES[1])],
-    ['Agencies', count('Partner_Type', PARTNER_TYPES[2])],
-    ['Suppliers', count('Partner_Type', PARTNER_TYPES[3])],
-    ['Equipment Partners', count('Partner_Type', PARTNER_TYPES[4])],
-    ['Professionals / Consultants', count('Partner_Type', PARTNER_TYPES[5])],
     [
       'Verification Pending',
       count('Verification_Status', 'PENDING') + count('Verification_Status', 'IN_PROGRESS'),
@@ -776,10 +859,24 @@ function updateDashboard() {
     ['Verified Partners', count('Verification_Status', 'VERIFIED')],
     ['Active Partners', count('Registration_Status', 'ACTIVE')],
   ];
+  // One count per segment, after the campaign totals.
+  var segments = PARTNER_TYPES.map(function (type) {
+    return [type, count('Partner_Type', type)];
+  });
+  var known = segments.reduce(function (sum, x) {
+    return sum + x[1];
+  }, 0);
+  if (rows.length > known) segments.push(['Earlier form', rows.length - known]);
+  summary.splice.apply(summary, [3, 0].concat(segments));
 
   var categories = tally_(
     rows.map(function (r) {
-      return [r.Primary_Category || 'Not given'];
+      // Everything the partner ticked, so one partner can count in several categories.
+      var picked = [r.Work_Or_Services, r.Product_Categories, r.Equipment_Categories, r.Profession]
+        .join(',')
+        .split(/\s*,\s*/)
+        .filter(String);
+      return picked.length ? picked : [r.Primary_Category || 'Not given'];
     }),
   );
   var areas = tally_(
@@ -822,7 +919,7 @@ function updateDashboard() {
     );
   [
     ['Summary', summary],
-    ['Category', categories],
+    ['Category (a partner can have several)', categories],
     ['Area (a partner can serve several)', areas],
     ['Date', daily],
     ['Source', sources],

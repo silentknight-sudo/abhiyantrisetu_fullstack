@@ -3,12 +3,10 @@
 import {
   ArrowLeft,
   ArrowRight,
-  Building2,
   Check,
   DraftingCompass,
   HardHat,
   Loader2,
-  MapPin,
   MessageCircle,
   Package,
   ShieldCheck,
@@ -26,7 +24,6 @@ import {
   newKey,
   saveDraft,
   submitRegistration,
-  type Photo,
 } from '@/lib/partner/client';
 import { PARTNER, whatsappLink } from '@/lib/partner/config';
 import { FORM } from '@/lib/partner/copy';
@@ -44,35 +41,27 @@ import type { L } from '@/lib/partner/i18n';
 import { AREAS, PARTNER_TYPES, type PartnerTypeId } from '@/lib/partner/options';
 import { FormField } from './FormField';
 import { btn, usePartner } from './PartnerContext';
-import { PhotoPicker } from './PhotoPicker';
 
 const TYPE_ICONS: Record<PartnerTypeId, LucideIcon> = {
-  individual: Wrench,
-  contractor: HardHat,
-  agency: Building2,
+  build: HardHat,
+  home: Wrench,
   supplier: Package,
   equipment: Truck,
-  consultant: DraftingCompass,
+  professional: DraftingCompass,
 };
 const LAST = STEPS.length - 1;
 
-/** Changing partner type clears the answers that only made sense for the old type. */
+/** Changing segment keeps the name, number and areas, and clears the rest. */
 function withType(d: FormData, type: PartnerTypeId): FormData {
   if (d.partnerType === type) return d;
-  return {
-    ...d,
-    partnerType: type,
-    primaryCategory: '',
-    secondary: [],
-    teamSize: '',
-    services: [],
-  };
+  const { fullName, mobile, areas, toldBy, referral } = d;
+  return { ...EMPTY, fullName, mobile, areas, toldBy, referral, partnerType: type };
 }
 
 /** Progress as a bridge: each finished step completes one more arch. */
 function Progress({ step }: { step: number }) {
   const { t } = usePartner();
-  const x = (i: number) => 18 + i * 112.8;
+  const x = (i: number) => 18 + (i * 564) / (STEPS.length - 1);
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3 text-[15px]">
@@ -128,8 +117,6 @@ export function RegistrationForm() {
   const [step, setStep] = useState(0);
   const [data, setData] = useState<FormData>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
-  const [profile, setProfile] = useState<Photo[]>([]);
-  const [work, setWork] = useState<Photo[]>([]);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<{ message: L; offerWhatsApp: boolean } | null>(null);
   const [ready, setReady] = useState(false);
@@ -162,8 +149,8 @@ export function RegistrationForm() {
     if (!chosen || !ready || sending.current) return;
     setData((d) => ({
       ...withType(d, chosen.type),
-      ...(chosen.primary && { primaryCategory: chosen.primary }),
-      ...(chosen.service && { services: [chosen.service] }),
+      ...(chosen.work && { works: [chosen.work] }),
+      ...(chosen.role && { role: chosen.role }),
     }));
     setErrors({});
     setFailure(null);
@@ -219,10 +206,6 @@ export function RegistrationForm() {
       key: key.current,
       source: source.current,
       website: honeypot.current?.value ?? '',
-      photos: [
-        ...profile.map((p) => ({ kind: 'profile' as const, data: p.data })),
-        ...work.map((p) => ({ kind: 'work' as const, data: p.data })),
-      ],
     });
     if (result.ok) {
       track('partner_registered', { type: data.partnerType, source: source.current });
@@ -367,14 +350,6 @@ export function RegistrationForm() {
               </div>
             )}
 
-            {step === 3 && (
-              <p className="flex items-center gap-2 text-setu-text">
-                <MapPin size={20} className="text-setu-orange-deep" aria-hidden />
-                <span className="text-setu-muted">{t(FORM.city)}:</span>
-                <strong className="font-semibold">{t(['Greater Noida', 'ग्रेटर नोएडा'])}</strong>
-              </p>
-            )}
-
             {fields.map((f) => (
               <div key={f.name} data-invalid={Boolean(errors[f.name])}>
                 <FormField
@@ -397,7 +372,7 @@ export function RegistrationForm() {
                     {t(data.areas.length === AREAS.length ? FORM.clearAreas : FORM.allAreas)}
                   </button>
                 )}
-                {f.name === 'acceptTerms' && (
+                {f.name === 'consent' && (
                   <p className="flex flex-wrap gap-x-5 pl-9">
                     {(
                       [
@@ -416,30 +391,8 @@ export function RegistrationForm() {
                     ))}
                   </p>
                 )}
-                {f.name === 'work' && (
-                  <div className="mt-6">
-                    <PhotoPicker
-                      id="pf-work-photos"
-                      label={FORM.workPhotos}
-                      hint={FORM.photoHint}
-                      max={PARTNER.maxWorkPhotos}
-                      photos={work}
-                      onChange={setWork}
-                    />
-                  </div>
-                )}
               </div>
             ))}
-
-            {step === 1 && (
-              <PhotoPicker
-                id="pf-profile-photo"
-                label={FORM.profilePhoto}
-                max={1}
-                photos={profile}
-                onChange={setProfile}
-              />
-            )}
           </fieldset>
 
           {/* Hidden from people and screen readers; bots tend to fill it in. */}

@@ -19,7 +19,7 @@ export default function PrivacyPage() {
         {
           title: 'What we collect',
           body: [
-            'Your name, mobile and WhatsApp numbers, work details, service areas, PIN code, and anything optional you choose to add, such as your gender, address, photos, registration numbers or a reference. We also record which advert, link or referral brought you here.',
+            'Your name, WhatsApp mobile number, work or business details, rates, service areas and, for shops and equipment yards, the address. Architects also give their Council of Architecture number. You can choose to add details such as your GST number, email, a link to your work or who told you about us. We also record which advert, link or referral brought you here.',
             'The form does not ask for your Aadhaar number, bank details or an OTP.',
           ],
         },
@@ -32,8 +32,8 @@ export default function PrivacyPage() {
         {
           title: 'Where it is kept',
           body: [
-            'Registrations are stored in Google Sheets and photos in Google Drive, in an account controlled by Abhiyantri Setu. Only team members who need them for partner onboarding are given access.',
-            'While you fill in the form, your unfinished answers are kept in your own browser tab. They are cleared when you submit the form or close the tab. Your address, registration numbers and reference details are not kept there.',
+            'Registrations are stored in Google Sheets, in an account controlled by Abhiyantri Setu. Only team members who need them for partner onboarding are given access.',
+            'While you fill in the form, your unfinished answers are kept in your own browser tab. They are cleared when you submit the form or close the tab. Your address, email and registration numbers are not kept there.',
           ],
         },
         {

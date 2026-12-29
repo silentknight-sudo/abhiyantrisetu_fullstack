@@ -40,9 +40,7 @@ export default function TermsPage() {
         },
         {
           title: 'Your information',
-          body: [
-            'The details and photos you give must be true and your own, or shared with permission. If you give a reference, please tell that person that we may contact them.',
-          ],
+          body: ['The details you give must be true and your own, or shared with permission.'],
         },
         {
           title: 'Your relationship with us',

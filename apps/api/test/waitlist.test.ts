@@ -25,6 +25,41 @@ const valid = {
 };
 
 describe('waitlist sign-up', () => {
+  it('stores the partner sign-up form details', async () => {
+    const res = await signup({
+      name: 'Ramesh Kumar',
+      phone: '98111 22334',
+      role: 'provider',
+      sector: 'Sector Pi',
+      businessName: 'Ramesh Plumbing Works',
+      trades: ['plumber', 'electrician'],
+      serviceRadiusKm: 15,
+      gstin: '09ABCDE1234F1Z5',
+      source: 'partner-page',
+      consent: true,
+    }).expect(200);
+    const [row] = await ctx.db
+      .select()
+      .from(waitlistSignups)
+      .where(eq(waitlistSignups.id, res.body.id));
+    expect(row).toMatchObject({
+      role: 'provider',
+      businessName: 'Ramesh Plumbing Works',
+      trades: ['plumber', 'electrician'],
+      trade: 'plumber',
+      serviceRadiusKm: 15,
+      gstin: '09ABCDE1234F1Z5',
+    });
+    // Later tests count provider rows.
+    await ctx.db.delete(waitlistSignups).where(eq(waitlistSignups.id, res.body.id));
+  });
+
+  it('rejects unknown trades and a bad GSTIN', async () => {
+    const base = { name: 'Ramesh', phone: '98111 22335', role: 'provider', consent: true };
+    await signup({ ...base, trades: ['astronaut'] }).expect(400);
+    await signup({ ...base, trades: ['plumber'], gstin: 'NOTAGSTIN' }).expect(400);
+  });
+
   it('stores a sign-up with a normalised phone and consent time', async () => {
     const res = await signup(valid).expect(200);
     expect(res.body.ok).toBe(true);
@@ -100,7 +135,9 @@ describe('waitlist admin', () => {
       .expect(200);
     expect(csv.headers['content-type']).toContain('text/csv');
     const lines = csv.text.trim().split('\n');
-    expect(lines[0]).toBe('created_at,name,phone,role,sector,trade,interests,source,contacted_at');
+    expect(lines[0]).toBe(
+      'created_at,name,phone,role,sector,trade,business_name,trades,service_radius_km,gstin,interests,source,contacted_at',
+    );
     expect(lines).toHaveLength(4);
     // Formula injection is neutralised.
     expect(csv.text).toContain(`"'=HYPERLINK(""x"")"`);

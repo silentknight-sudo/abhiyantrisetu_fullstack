@@ -21,6 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: 0.7,
       })),
     ),
+    { url: `${SITE.url}/partner`, lastModified: now, priority: 0.8 },
     { url: `${SITE.url}/post`, lastModified: now, priority: 0.5 },
   ];
 }

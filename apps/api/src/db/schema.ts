@@ -630,6 +630,14 @@ export const waitlistSignups = pgTable(
       .notNull()
       .default(sql`'{}'::requirement_type[]`),
     trade: text('trade'),
+    /** Partner sign-up form (providers): business details. */
+    businessName: text('business_name'),
+    trades: text('trades')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    serviceRadiusKm: integer('service_radius_km'),
+    gstin: text('gstin'),
     source: text('source'),
     /** DPDP consent: when the person agreed to be contacted. */
     consentedAt: timestamp('consented_at', { withTimezone: true }).notNull(),

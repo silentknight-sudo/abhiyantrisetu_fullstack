@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { SECTORS } from '@setu/domain';
 import { router } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useMemo, useState } from 'react';
 import {
   type NativeScrollEvent,
@@ -552,7 +553,23 @@ export default function Home() {
             </View>
           ))}
         </Card>
+
+        {/* Professionals: the partner sign-up form on the website */}
+        <Card onPress={() => void WebBrowser.openBrowserAsync(PARTNER_SIGNUP_URL)}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
+            <IconBadge name="briefcase" size={44} tone="orange" />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={[typeScale.base, { color: c.text, fontFamily: font.heading }]}>
+                {t('Are you a professional? Join as a partner')}
+              </Text>
+              <Small>{t('Get verified leads near you. Fill the partner sign-up form.')}</Small>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={c.textMuted} />
+          </View>
+        </Card>
       </Padded>
     </Screen>
   );
 }
+
+const PARTNER_SIGNUP_URL = 'https://www.abhiyantrisetu.com/partner';

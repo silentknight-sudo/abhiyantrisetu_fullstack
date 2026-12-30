@@ -68,7 +68,7 @@ export function Footer() {
           <h3 className="text-sm font-semibold text-white">Company</h3>
           <ul className="mt-4 space-y-2 text-sm">
             <li>
-              <Link className="hover:text-orange-300" href="/#partners">
+              <Link className="hover:text-orange-300" href="/partner">
                 Become a partner
               </Link>
             </li>

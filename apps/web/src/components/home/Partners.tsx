@@ -6,6 +6,7 @@ import { SoonBadge } from '../ComingSoon';
 import { BadgeCheck, IndianRupee, MessageCircle, Smartphone } from 'lucide-react';
 import { motion, useMotionTemplate, useScroll, useTransform } from 'motion/react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useRef } from 'react';
 import { RevealHeading } from '../RevealHeading';
 import { Reveal, SectionLabel } from '../Reveal';
@@ -89,13 +90,12 @@ export function Partners() {
             ))}
           </div>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a
-              href="https://wa.me/911200000000?text=Join%20Setu%20Partner"
-              data-coming-soon={LAUNCHED ? undefined : 'Partner sign-up'}
+            <Link
+              href="/partner"
               className="rounded-full bg-orange-400 px-6 py-3.5 font-bold text-navy-800 transition hover:bg-orange-300"
             >
               Join as a partner
-            </a>
+            </Link>
             <a
               href="mailto:partners@abhiyantrisetu.com?subject=Vendor%20portal"
               data-coming-soon={LAUNCHED ? undefined : 'The supplier & rental portal'}

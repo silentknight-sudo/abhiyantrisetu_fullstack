@@ -99,6 +99,9 @@ export const hi = {
   'We sent a 6-digit code by SMS. You can ask for a new one in {seconds}s.':
     'हमने SMS से 6 अंकों का कोड भेजा है। {seconds} सेकंड में नया कोड मांग सकते हैं।',
   'We sent a 6-digit code by SMS.': 'हमने SMS से 6 अंकों का कोड भेजा है।',
+  'Are you a professional? Join as a partner': 'क्या आप प्रोफ़ेशनल हैं? पार्टनर बनें',
+  'Get verified leads near you. Fill the partner sign-up form.':
+    'अपने आस-पास वेरिफ़ाइड लीड पाएं। पार्टनर साइन-अप फ़ॉर्म भरें।',
   'Enter the 6-digit code': '6 अंकों का कोड डालें',
   'Grow your work': 'अपना काम बढ़ाएं',
   'Build, Renovate, Repair & Maintain': 'बनाएं, नया करें, मरम्मत और रखरखाव',

@@ -1,6 +1,7 @@
-import { REQUIREMENT_TYPES } from '@setu/domain';
+import { REQUIREMENT_TYPES, TRADES } from '@setu/domain';
 import { z } from 'zod';
 import { phoneSchema } from './common';
+import { gstinSchema } from './partners';
 
 export const WAITLIST_ROLES = ['customer', 'provider', 'supplier', 'society'] as const;
 export type WaitlistRole = (typeof WAITLIST_ROLES)[number];
@@ -14,6 +15,11 @@ export const waitlistSignupSchema = z.object({
   interests: z.array(z.enum(REQUIREMENT_TYPES)).max(REQUIREMENT_TYPES.length).default([]),
   /** Trade for providers, e.g. "plumber". */
   trade: z.string().trim().max(60).optional(),
+  /** Partner sign-up form: business details (providers only). */
+  businessName: z.string().trim().max(120).optional(),
+  trades: z.array(z.enum(TRADES)).max(6).default([]),
+  serviceRadiusKm: z.number().int().min(1).max(50).optional(),
+  gstin: gstinSchema.optional(),
   /** Which button or page the sign-up came from. */
   source: z.string().trim().max(80).optional(),
   /** DPDP: explicit consent to be contacted about the launch. */

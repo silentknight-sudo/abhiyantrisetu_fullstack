@@ -1880,6 +1880,28 @@ export interface components {
       /** @default [] */
       interests: ('service' | 'renovation' | 'material_rfq' | 'equipment' | 'consult')[];
       trade?: string;
+      businessName?: string;
+      /** @default [] */
+      trades: (
+        | 'plumber'
+        | 'electrician'
+        | 'carpenter'
+        | 'painter'
+        | 'waterproofing'
+        | 'ac-technician'
+        | 'mason'
+        | 'tiler'
+        | 'contractor'
+        | 'interior-designer'
+        | 'architect'
+        | 'structural-engineer'
+        | 'civil-engineer'
+        | 'vastu-consultant'
+        | 'material-supplier'
+        | 'equipment-rental'
+      )[];
+      serviceRadiusKm?: number;
+      gstin?: string;
       source?: string;
       /** @enum {boolean} */
       consent: true;
@@ -1902,6 +1924,10 @@ export interface components {
         sector: string | null;
         interests: ('service' | 'renovation' | 'material_rfq' | 'equipment' | 'consult')[];
         trade: string | null;
+        businessName: string | null;
+        trades: string[];
+        serviceRadiusKm: number | null;
+        gstin: string | null;
         source: string | null;
         /** Format: date-time */
         consentedAt: string;

@@ -90,7 +90,20 @@ export default function Waitlist() {
               </Td>
               <Td>{ROLE_LABEL[w.role]}</Td>
               <Td>{w.sector ?? '—'}</Td>
-              <Td>{w.trade ? tradeLabel(w.trade) : w.interests.join(', ') || '—'}</Td>
+              <Td>
+                {w.trades.length
+                  ? w.trades.map(tradeLabel).join(', ')
+                  : w.trade
+                    ? tradeLabel(w.trade)
+                    : w.interests.join(', ') || '—'}
+                {w.businessName ? (
+                  <div className="text-xs text-text-muted">
+                    {w.businessName}
+                    {w.serviceRadiusKm ? ` · ${w.serviceRadiusKm} km` : ''}
+                    {w.gstin ? ` · GST ${w.gstin}` : ''}
+                  </div>
+                ) : null}
+              </Td>
               <Td>{day(w.createdAt)}</Td>
             </tr>
           ))}

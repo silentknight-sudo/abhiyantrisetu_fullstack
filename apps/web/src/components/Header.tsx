@@ -14,7 +14,7 @@ const NAV = [
   { href: '/#build', label: 'Build a house' },
   { href: '/#ai', label: 'Setu AI' },
   { href: '/#calculator', label: 'Cost calculator' },
-  { href: '/partner', label: 'Join as partner' },
+  { href: '/join-as-partner', label: 'Join as partner' },
 ];
 
 export function Header() {

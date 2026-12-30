@@ -131,7 +131,7 @@ export function Hero() {
           <p className="mt-4 text-sm text-text-muted">
             Are you a professional or contractor?{' '}
             <Link
-              href="/partner"
+              href="/join-as-partner"
               className="font-semibold text-orange-600 underline-offset-4 hover:underline"
             >
               Join as a partner →

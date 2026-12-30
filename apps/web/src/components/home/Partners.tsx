@@ -91,7 +91,7 @@ export function Partners() {
           </div>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
-              href="/partner"
+              href="/join-as-partner"
               className="rounded-full bg-orange-400 px-6 py-3.5 font-bold text-navy-800 transition hover:bg-orange-300"
             >
               Join as a partner

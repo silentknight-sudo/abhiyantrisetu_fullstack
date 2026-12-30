@@ -58,7 +58,7 @@ export function FinalCta() {
             Browse services
           </Link>
           <Link
-            href="/partner"
+            href="/join-as-partner"
             className="rounded-full border-2 border-orange-500 px-8 py-4 font-bold text-orange-600 transition hover:bg-orange-500 hover:text-white"
           >
             Join as a partner

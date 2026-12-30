@@ -572,4 +572,4 @@ export default function Home() {
   );
 }
 
-const PARTNER_SIGNUP_URL = 'https://www.abhiyantrisetu.com/partner';
+const PARTNER_SIGNUP_URL = 'https://www.abhiyantrisetu.com/join-as-partner';

@@ -14,7 +14,7 @@
     "@setu/schemas": "workspace:*",
     "@setu/ui-tokens": "workspace:*",
     "@tanstack/react-query": "^5.104.5",
-    "next": "16.4.2",
+    "next": "16.5.3",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },

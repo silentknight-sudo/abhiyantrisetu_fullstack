@@ -10,7 +10,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
+import { Pressable, Text, useColorScheme, View } from 'react-native';
 import { queryClient } from '@/lib/api';
 import { IS_PARTNER } from '@/lib/config';
 import { I18nProvider, useI18n } from '@/lib/i18n';
@@ -19,6 +19,32 @@ import { usePalette } from '@/lib/theme';
 import { font } from '@/lib/theme';
 
 void SplashScreen.preventAutoHideAsync();
+
+/** Shown instead of a white crash screen if any screen throws; the user can try again. */
+export function ErrorBoundary({ retry }: { error: Error; retry: () => Promise<void> }) {
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 16 }}>
+      <Text style={{ fontSize: 20, fontWeight: '700', color: '#102434', textAlign: 'center' }}>
+        Something went wrong
+      </Text>
+      <Text style={{ fontSize: 15, color: '#5b6b78', textAlign: 'center' }}>
+        कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।
+      </Text>
+      <Pressable
+        onPress={() => void retry()}
+        accessibilityRole="button"
+        style={{
+          backgroundColor: '#F2861F',
+          paddingHorizontal: 28,
+          paddingVertical: 14,
+          borderRadius: 999,
+        }}
+      >
+        <Text style={{ color: '#fff', fontWeight: '700' }}>Try again / फिर कोशिश करें</Text>
+      </Pressable>
+    </View>
+  );
+}
 
 export default function RootLayout() {
   const scheme = useColorScheme();

@@ -106,7 +106,7 @@ export function PostRequirement() {
   const [type, setType] = useState<RequirementType>(initialType);
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoryId, setCategoryId] = useState('');
-  const [title, setTitle] = useState('');
+  const [title, setTitle] = useState((params.get('title') ?? '').slice(0, 120));
   const [description, setDescription] = useState('');
   const [urgency, setUrgency] = useState<'asap' | 'today' | 'this_week' | 'flexible'>('this_week');
   const [propertyType, setPropertyType] = useState<

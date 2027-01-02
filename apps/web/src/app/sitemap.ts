@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { CITY, CITY_SERVICES } from '@/lib/city-services';
+import { SERVICE_SLUGS } from '@/lib/build-renovate/pillar';
 import { SECTORS, SITE, TRADES } from '@/lib/content';
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -27,6 +28,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: 0.7,
       })),
     ),
+    {
+      url: `${SITE.url}/build-renovate`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
+    ...SERVICE_SLUGS.map((slug) => ({
+      url: `${SITE.url}/build-renovate/${slug}`,
+      lastModified: now,
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+    })),
     { url: `${SITE.url}/post`, lastModified: now, priority: 0.5 },
   ];
 }

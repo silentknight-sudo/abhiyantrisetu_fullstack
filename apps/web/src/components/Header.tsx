@@ -11,7 +11,7 @@ import { Logo } from './Logo';
 const NAV = [
   { href: '/#services', label: 'Services' },
   { href: '/#how', label: 'How it works' },
-  { href: '/#build', label: 'Build a house' },
+  { href: '/build-renovate', label: 'Build & Renovate' },
   { href: '/#ai', label: 'Setu AI' },
   { href: '/#calculator', label: 'Cost calculator' },
   { href: '/join-as-partner', label: 'Join as partner' },

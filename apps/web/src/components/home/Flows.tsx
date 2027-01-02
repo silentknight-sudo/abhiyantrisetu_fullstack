@@ -79,7 +79,7 @@ function FlowCard({ flow, index, x }: { flow: Flow; index: number; x: MotionValu
             ))}
           </ul>
           <Link
-            href={`/post?type=${flow.type}`}
+            href={flow.type === 'renovation' ? '/build-renovate' : `/post?type=${flow.type}`}
             className={`mt-auto inline-flex items-center gap-2 self-start rounded-full px-5 py-3 text-sm font-bold transition hover:gap-3 ${
               dark ? 'bg-white text-navy-700' : 'bg-navy-600 text-white'
             }`}
